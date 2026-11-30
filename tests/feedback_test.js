@@ -26,7 +26,7 @@ test("short answers: all of them in the email, in order, and no file", function 
   assert.deepStrictEqual([m.to, m.subject], [ADDRESS, "Animus feedback"]);
   assert.ok(m.body.indexOf("Name or handle: Echo\r\nApp: Engine Pro\r\nSound (1-5): 5\r\nI use it for: Practice, Gigs") > 0, m.body);
   assert.ok(m.body.indexOf("What works well?\r\nThe platter.") > 0);
-  assert.ok(m.body.indexOf("Attached:") < 0);
+  assert.ok(m.body.indexOf("REMEMBER TO ATTACH") < 0);                     // no file, so no reminder to attach one
   assert.strictEqual(mail.full, mail.body);
 });
 
@@ -44,7 +44,9 @@ test("a controller capture: summed up in the email, and the file needed", functi
   var body = open(mail.url).body;
   assert.strictEqual(mail.needsFile, true);
   assert.ok(body.indexOf("Controller capture: DDJ-400 MIDI 1 - 1 control, 2 messages.") > 0, body);
-  assert.ok(body.indexOf("Attached: " + FILE + " (all of this in full, and the controller capture)") > 0);
+  // The reminder to attach the file comes first, where it can't be missed (the DJ, 2026-11-30: a tester's file never came).
+  assert.strictEqual(body.indexOf("*** REMEMBER TO ATTACH FILE BEFORE SENDING ***"), 0, body);
+  assert.ok(body.indexOf("-> " + FILE + " (answers + controller capture)") > 0, body);
 });
 
 test("long answers: shortened to fit the link, whole in the copy and the file", function () {
@@ -57,7 +59,8 @@ test("long answers: shortened to fit the link, whole in the copy and the file", 
   assert.ok(body.indexOf("Name or handle: Tester") > 0);
   assert.ok(body.indexOf(" [...]") > 0);
   assert.ok(body.indexOf("What would you love next?\r\nShort.") > 0);        // short answers stay whole
-  assert.ok(body.indexOf("Attached: " + FILE + " (all of this in full)") > 0);
+  assert.strictEqual(body.indexOf("*** REMEMBER TO ATTACH FILE BEFORE SENDING ***"), 0, body);
+  assert.ok(body.indexOf("-> " + FILE + " (full answers)") > 0);
   assert.ok(mail.full.indexOf(long.trim()) > 0);
 });
 
@@ -66,7 +69,9 @@ test("when even the short answers won't fit, the link still opens and points at 
   var mail = F.compose({ name: huge, controller: huge }, { address: ADDRESS, fileName: FILE });
   assert.strictEqual(mail.needsFile, true);
   assert.ok(mail.url.length <= F.MAX_URL);
-  assert.ok(open(mail.url).body.indexOf("Attached: " + FILE) > 0);
+  var b = open(mail.url).body;
+  assert.strictEqual(b.indexOf("*** REMEMBER TO ATTACH FILE BEFORE SENDING ***"), 0, b);
+  assert.ok(b.indexOf("-> " + FILE) > 0 && b.indexOf("(Full answers are inside " + FILE + ")") > 0, b);
 });
 
 test("an empty form still makes an email", function () {
