@@ -15,7 +15,8 @@ window.ANIMUS = {
     // here (gh api repos/Nafwise/Animus-Releases/releases), or the count drops.
     //   1 - V0.2.016's installer (deleted 26 November 2026, when V0.2.020 became the baseline): its one download was the test
     //       that notCounted leaves out, so the count stays where it was.
-    carried: 1
+    //  26 - V0.2.020's installer (deleted 2 December 2026, when V0.2.021's took its place).
+    carried: 27
   }
 };
 // The feedback address is in the pages themselves (feedback.html, legal.html, privacy.html), not here: the feedback page reads
