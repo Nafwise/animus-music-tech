@@ -109,8 +109,20 @@ a:hover { text-decoration: underline; }
   display: none; margin-left: auto; background: var(--panel); color: var(--ink);
   border: 1px solid var(--edge); border-radius: 10px; padding: 8px 12px; font: 600 14px var(--font); cursor: pointer;
 }
+/* The header's "Support me" button, on every page. On a phone it stays in the bar, beside Menu. */
+.support-btn {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  padding: 7px 13px; border-radius: 10px; font: 600 14px/1.2 var(--font); color: var(--ink);
+  border: 1px solid rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.08);
+  text-decoration: none !important; transition: border-color 0.12s, background 0.12s;
+}
+.support-btn svg { width: 15px; height: 15px; color: var(--amber); flex: none; }
+.support-btn:hover { border-color: var(--amber); background: rgba(250, 204, 21, 0.15); }
+.support-btn[aria-current="page"] { border-color: var(--amber); background: rgba(250, 204, 21, 0.18); }
+
 @media (max-width: 820px) {
-  .nav-toggle { display: block; }
+  .nav-toggle { display: block; order: 1; margin-left: 0; }
+  .support-btn { margin-left: auto; }
   .nav {
     display: none; position: absolute; left: 0; right: 0; top: 64px;
     flex-direction: column; align-items: stretch; gap: 2px;
@@ -119,6 +131,13 @@ a:hover { text-decoration: underline; }
   .nav.open { display: flex; }
   .nav a { padding: 12px; }
 }
+/* A phone: the bar's gaps tighten, then the button reads "Support", then (under 350 px) it is just the heart. */
+@media (max-width: 480px) {
+  .bar .wrap { gap: 10px; }
+  .support-btn { padding: 7px 10px; gap: 6px; }
+}
+@media (max-width: 400px) { .support-btn .me { display: none; } }
+@media (max-width: 350px) { .support-btn .label { display: none; } }
 
 /* ---- type ---------------------------------------------------------------------------------------------------- */
 h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }

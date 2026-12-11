@@ -22,6 +22,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 | `mastering.html`, `daw.html` | Placeholders for Animus Music Mastering and Animus DAW, both in development |
 | `feedback.html` | The feedback and tester questionnaire. It opens an email in the visitor's own email app |
 | `capture.html` | The controller capture. It records what a controller sends (with Web MIDI) and hands it to the feedback page |
+| `support.html` | Support me: the Ko-fi button, and the note that anything sent is a donation only. Every page's header links here with its "Support me" button |
 | `privacy.html`, `legal.html` | The privacy policy and the legal notice (Impressum) |
 | `404.html` | What GitHub Pages shows for a missing page |
 | `assets/css/site.css` | All the styling. The colours are the variables at the top, in `:root`; the fonts are declared above them |
@@ -90,6 +91,7 @@ The site follows the stricter German rules, because some of the people intereste
 - **Never add without a consent step and a privacy-policy update:**
   - analytics;
   - embedded videos, posts or maps (YouTube, Instagram, Twitch, Google Maps);
+  - Ko-fi's button or donation-panel widgets: the Support page's Ko-fi button is a plain link;
   - fonts or scripts from other sites.
 
   Plain links are fine.
