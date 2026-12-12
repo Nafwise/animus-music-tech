@@ -102,11 +102,12 @@ The site is published by GitHub Pages from the `main` branch, folder `/`, of `Na
 
 - **The domain:** `animusmusictech.com`, registered at IONOS (12 December 2026; it renews every year there). The `CNAME` file names it, and the site lives at its root. Every page uses relative links, so they don't care; the exceptions are `404.html`'s `<base href="/">` and `BASE` in `tools/serve.py`.
   - **Its DNS, at IONOS (Domains & SSL > animusmusictech.com > DNS):** four `A` records for `@` (185.199.108.153, .109, .110 and .111.153) and four `AAAA` records (2606:50c0:8000::153, 8001, 8002 and 8003), GitHub Pages' addresses, plus `CNAME www` -> `nafwise.github.io`. GitHub sends `www` on to the bare domain. The mail records (MX, SPF, DKIM, DMARC, autodiscover) are IONOS's own and were left as they came.
+  - **Verified for the Nafwise account** (GitHub Settings > Pages > Verified domains), so no other GitHub account can publish on it. That rests on one more record at IONOS, `TXT _github-pages-challenge-nafwise`: keep it, as GitHub checks it again from time to time.
   - **Order matters:** point the DNS at GitHub *first*, and only then add the domain to `CNAME`. With the domain set and the DNS still elsewhere, GitHub forwards every visitor to the wrong server (it happened for a few minutes on 12 December 2026).
   - **Giving the domain up:** delete `CNAME` first. Otherwise the old address forwards to a domain that no longer leads here.
   - **Without the domain** the site would be back under `/animus-music-tech/`: set both of those to that path.
 - **`.nojekyll`** tells GitHub to serve the files exactly as they are.
-- **https:** GitHub Pages serves over https (a free certificate for the domain, renewed by GitHub, with "Enforce HTTPS" on), which the controller capture needs, because browsers only allow Web MIDI on secure pages.
+- **https:** GitHub Pages serves over https (a free Let's Encrypt certificate for the domain and `www`, renewed by GitHub, with "Enforce HTTPS" on), which the controller capture needs, because browsers only allow Web MIDI on secure pages. If "Enforce HTTPS" is ever unavailable after a DNS change, wait until GitHub's DNS check passes (Settings > Pages), then remove the custom domain and add it again: that starts the certificate (it took seconds on 12 December 2026).
 
 ## When the logo and banner arrive
 
