@@ -1,5 +1,6 @@
 // Tests for assets/js/midi.js - how the controller capture names MIDI messages, reads a controller's identity reply and writes
-// the file a tester sends in.        node tests/midi_test.js
+// the file a tester sends in: the app's controller database entry and a first draft of the board's profile.
+//                                    node tests/midi_test.js
 "use strict";
 var assert = require("assert");
 var path = require("path");
@@ -102,14 +103,97 @@ test("summarise: by control, with its labels, value range and count; clock ignor
   assert.strictEqual(s[2].status, "F0");
 });
 
-test("suggestProfile: the controller database's shape, the port name tidied", function () {
+test("suggestProfile: the controller database's version 3 shape, the port name tidied", function () {
   var p = M.suggestProfile("DDJ-400 MIDI 1", "Pioneer DJ", M.parseIdentity(threeByteId), "2026-11-25T12:00:00.000Z");
-  assert.deepStrictEqual([p.id, p.name, p.vendor, p.confidence], ["ddj-400", "DDJ-400", "Pioneer DJ", "probable"]);
+  assert.deepStrictEqual([p.id, p.name, p.vendor, p.protocol, p.confidence], ["ddj-400", "DDJ-400", "Pioneer DJ", "midi", "probable"]);
   assert.deepStrictEqual(p.match.namePatterns, ["ddj-400"]);
   assert.strictEqual(p.match.sysexManufacturer, "00 20 7F");
+  assert.deepStrictEqual(p.activation, { mode: "plug-and-play", driverRequiredOnWindows: false, initSysex: [], userSetupHint: null });
   assert.strictEqual(M.suggestProfile("Numark NS4FX", "", null, "x").id, "numark-ns4fx");    // the database's own id for it
-  assert.strictEqual(M.suggestProfile("Numark NS4FX", "", null, "x").match.sysexManufacturer, null);
+  assert.strictEqual(M.suggestProfile("Numark NS4FX", "", null, "x").match.sysexManufacturer, null);   // as the database has an unknown maker
   assert.strictEqual(M.suggestProfile("", "", null, "x").name, "Unknown controller");
+  assert.strictEqual(M.suggestProfile("", "", null, "x").id, "unknown-controller");
+});
+
+test("suggestProfile: the identity reply's family and member go where the app matches them (match.family / match.member)", function () {
+  // core/AnimusDeviceCore.h reads a profile's family and member from its "match" - the first shape put them beside it, where the
+  // app never looked, so a tester's capture could only ever be matched by name.
+  var p = M.suggestProfile("DDJ-400", "", M.parseIdentity(oneByteId), "x");
+  assert.deepStrictEqual([p.match.sysexManufacturer, p.match.family, p.match.member], ["47", "25 00", "19 00"]);
+  assert.strictEqual(p.identity, undefined);
+  assert.ok(p.notes.indexOf(M.hex(oneByteId)) >= 0);                                     // the whole reply, for the developer
+  var none = M.suggestProfile("DDJ-400", "", null, "x");
+  assert.ok(!("family" in none.match) && !("member" in none.match));                      // no reply: nothing to match exactly
+  assert.ok(/did not answer/.test(none.notes));
+});
+
+test("suggestProfile: nothing a profile line would cut short - a # or a comma in a port name", function () {
+  var p = M.suggestProfile("Deck #1, Left MIDI 2", "", null, "x");
+  assert.strictEqual(p.name, "Deck 1 Left");
+  assert.deepStrictEqual(p.match.namePatterns, ["deck 1 left"]);
+});
+
+test("readingOf: an encoder at rest on 64, a two's-complement one, a fader - and too little to tell", function () {
+  assert.strictEqual(M.readingOf([63, 65, 62, 66, 61]), "relative");
+  assert.strictEqual(M.readingOf([65, 66, 67]), "relative");                    // turned one way only
+  assert.strictEqual(M.readingOf([1, 127, 2, 126]), "twos");
+  assert.strictEqual(M.readingOf([0, 17, 40, 64, 90, 127]), "");                // a fader, end to end
+  assert.strictEqual(M.readingOf([0, 127, 1]), "");                             // a crossfader slammed: 0 is a fader's end, never a turn
+  assert.strictEqual(M.readingOf([64, 64, 64]), "");
+  assert.strictEqual(M.readingOf([63, 65]), "relative");                        // turned slowly, both ways
+  assert.strictEqual(M.readingOf([127, 1]), "twos");
+  assert.strictEqual(M.readingOf([65]), "");                                    // one value says nothing
+  assert.strictEqual(M.readingOf([0, 127]), "");                                // a button sent as a CC
+  assert.strictEqual(M.readingOf(undefined), "");
+});
+
+// A DDJ-style capture: buttons, a 14-bit fader (MSB 13, LSB 33), a relative jog, pads, a pitch bend and an unnamed button.
+function ddjCapture() {
+  var ev = [], t = 0;
+  function e(label, bytes) { ev.push({ t: t++, label: label, bytes: bytes }); }
+  e("Left deck PLAY", [0x90, 0x0B, 0x7F]); e("Left deck PLAY", [0x90, 0x0B, 0x00]);
+  e("Left deck PLAY + shift", [0x90, 0x47, 0x7F]);
+  [0, 30, 64, 100, 127].forEach(function (v) { e("Left channel fader", [0xB0, 0x13, v]); e("Left channel fader", [0xB0, 0x33, v ? 5 : 0]); });
+  [65, 66, 63, 62, 65].forEach(function (v) { e("Left jog, on top", [0xB0, 0x22, v]); });
+  for (var k = 0; k < 8; k++) e("Left pad " + (k + 1), [0x97, k, 0x7F]);
+  e("Right tempo", [0xE1, 0x00, 0x40]);
+  e("", [0x91, 0x0C, 0x7F]);
+  e("Left deck\nCUE", [0x90, 0x0C, 0x7F]);
+  return ev;
+}
+
+test("draftBoardProfile: a line for every control, in the profile's own terms, each free with the tester's name for it", function () {
+  var id = M.parseIdentity(threeByteId);
+  var controls = M.summarise(ddjCapture());
+  var lines = M.draftBoardProfile(controls, M.suggestProfile("DDJ-400", "", id, "x"), id, "2026-12-12T10:00:00.000Z");
+  function line(re) { return lines.filter(function (l) { return re.test(l); }); }
+  assert.deepStrictEqual(line(/^board /), ["board   DDJ-400"]);
+  assert.deepStrictEqual(line(/^names /), ["names   ddj-400"]);
+  assert.strictEqual(line(/^decks\s+2\s+#/).length, 1);
+  assert.strictEqual(line(/^# Its answer.*maker 00 20 7F, family 7F 01, member 02 00/).length, 1);
+  assert.ok(/^note\s+1\s+0B\s+free\s+# Left deck PLAY$/.test(line(/ 0B /)[0]));                 // channel from 1, number in hex
+  assert.ok(/^note\s+1\s+47\s+free\s+# Left deck PLAY \+ shift$/.test(line(/ 47 /)[0]));
+  assert.ok(/^cc\s+1\s+13\s+free\s+# Left channel fader$/.test(line(/ 13 /)[0]));               // a fader: no reading
+  assert.ok(/^cc\s+1\s+33\s+ignore\s+# Left channel fader - the fine half of CC 13/.test(line(/ 33 /)[0]));
+  assert.ok(/^cc\s+1\s+22\s+free relative\s+# Left jog, on top - an encoder resting at 64$/.test(line(/ 22 /)[0]));
+  assert.strictEqual(line(/^note\s+8\s+0[0-7]\s+free\s+# Left pad [1-8]$/).length, 8);
+  assert.ok(/^note\s+2\s+0C\s+free\s+# \(not named\)$/.test(line(/^note\s+2\s+0C/)[0]));
+  assert.ok(/^note\s+1\s+0C\s+free\s+# Left deck CUE$/.test(line(/^note\s+1\s+0C/)[0]));      // a label's line break is a space
+  assert.strictEqual(line(/^# pitch bend on channel 2 - Right tempo: a profile has no line for pitch bend yet$/).length, 1);
+  // The order the tester touched them in, and the columns lined up.
+  var rows = line(/^(note|cc) /);
+  assert.strictEqual(rows.length, 15);
+  assert.ok(rows[0].indexOf(" 0B ") > 0 && rows[1].indexOf(" 47 ") > 0);
+  var hash = rows.map(function (r) { return r.indexOf("#"); });
+  assert.ok(hash.every(function (h) { return h === hash[0]; }), "the notes start in one column");
+});
+
+test("draftBoardProfile: nothing recorded, no answer - still a profile the app reads, saying so", function () {
+  var lines = M.draftBoardProfile([], M.suggestProfile("", "", null, "x"), null, "x");
+  assert.ok(lines.indexOf("board   Unknown controller") >= 0);
+  assert.ok(lines.some(function (l) { return /did not answer/.test(l); }));
+  assert.ok(lines.some(function (l) { return /Nothing was recorded/.test(l); }));
+  assert.ok(lines.every(function (l) { return l.indexOf("\n") < 0; }));
 });
 
 test("buildCapture: the file a tester sends in", function () {
@@ -119,7 +203,7 @@ test("buildCapture: the file a tester sends in", function () {
   var port = { name: "DDJ-400 MIDI 1", manufacturer: "Pioneer DJ", version: "" };
   var c = M.buildCapture({ when: "2026-11-25T12:00:00.000Z", userAgent: "test", input: port, output: port,
                            identityBytes: threeByteId, events: events });
-  assert.deepStrictEqual([c.format, c.version, c.captured], ["animus-controller-capture", 1, "2026-11-25T12:00:00.000Z"]);
+  assert.deepStrictEqual([c.format, c.version, c.captured], ["animus-controller-capture", 2, "2026-11-25T12:00:00.000Z"]);
   assert.strictEqual(c.controller.answeredInquiry, true);
   assert.strictEqual(c.controller.identityRaw, M.hex(threeByteId));
   assert.strictEqual(c.controller.input.name, "DDJ-400 MIDI 1");          // what the feedback page shows
@@ -129,11 +213,16 @@ test("buildCapture: the file a tester sends in", function () {
   assert.strictEqual(c.sysexSeen.length, 50);
   assert.strictEqual(c.controls[0].count, 5003);                           // the summary counts all of it, past the cap
   assert.strictEqual(c.suggestedProfile.id, "ddj-400");
+  assert.strictEqual(c.suggestedProfile.match.family, "7F 01");
+  assert.ok(Array.isArray(c.boardProfile) && c.boardProfile.indexOf("board   DDJ-400") >= 0);
+  assert.ok(c.boardProfile.some(function (l) { return /^cc\s+1\s+06\s+free twos\s+# Left jog - an encoder: 1 up, 127 down$/.test(l); }));
+  assert.deepStrictEqual(c.controls[0].values, [127, 1]);                  // a CC's values, once each
 
   var empty = M.buildCapture({ when: "x", userAgent: "", input: null, output: null, identityBytes: null, events: [] });
   assert.deepStrictEqual([empty.controller.answeredInquiry, empty.truncated, empty.sysexSeen.length, empty.controls.length],
                          [false, false, 0, 0]);
   assert.strictEqual(empty.suggestedProfile.name, "Unknown controller");
+  assert.ok(empty.boardProfile.some(function (l) { return /Nothing was recorded/.test(l); }));
 });
 
 console.log("\n" + passed + " passed, " + failed + " failed");

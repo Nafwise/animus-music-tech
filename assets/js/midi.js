@@ -2,8 +2,9 @@
    AnimusMidi - what a controller's MIDI says, as plain functions (no browser needed: tests/midi_test.js runs them in Node)
 
    The capture page (capture.js) uses these to name each message, group them by the control they came from, read a controller's
-   answer to the MIDI standard's "who are you?" (the Universal Device Inquiry), and write the file a tester sends in - including a
-   profile in the shape of Animus Engine Pro's own controller database (Resources/backend/sysexdb.json), ready to paste in.
+   answer to the MIDI standard's "who are you?" (the Universal Device Inquiry), and write the file a tester sends in - with the two
+   things Animus Engine Pro needs to play a board, ready to drop in: its entry in the controller database
+   (Resources/backend/sysexdb.json, version 3) and a first draft of its board profile (Resources/controllers/<id>.txt).
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -95,43 +96,122 @@
         c = controls[key] = { control: key, kind: d.kind, channel: d.channel, number: d.number, status: hex([e.bytes[0] & 0xF0 | 0]),
                               labels: [], count: 0, min: null, max: null, first: hex(e.bytes) };
         if (d.kind === "sysex") c.status = "F0";
+        if (d.kind === "cc") c.values = [];                  // every value it sent, once each, in order: an encoder or a fader?
         order.push(key);
       }
       c.count++;
       if (typeof d.value === "number") {
         c.min = c.min === null ? d.value : Math.min(c.min, d.value);
         c.max = c.max === null ? d.value : Math.max(c.max, d.value);
+        if (c.values && c.values.indexOf(d.value) < 0) c.values.push(d.value);
       }
       if (e.label && c.labels.indexOf(e.label) < 0) c.labels.push(e.label);
     });
     return order.map(function (k) { return controls[k]; });
   }
 
-  // A starting point for Animus Engine Pro's controller database (sysexdb.json): what the app matches a controller by - the
-  // manufacturer in its identity reply, and its port name. "probable" until the developer has checked it with the hardware.
+  // How a CC reads, from the values it sent (a profile's own words): "relative" for an encoder that rests at 64 (65 is +1), "twos"
+  // for one that sends 1 for +1 and 127 for -1, "" for a fader or knob (or too little to tell). The capture asks for every knob and
+  // fader end to end, so a fader's values cross the middle and reach the ends; an encoder's never leave it, a "twos" one's never
+  // touch it. Two values are enough - an encoder turned slowly both ways sends only 63 and 65, or 1 and 127 - but one is not.
+  function readingOf(values) {
+    if (!values || values.length < 2) return "";
+    if (values.every(function (v) { return v >= 40 && v <= 88; }) && values.some(function (v) { return v !== 64; })) return "relative";
+    var up = values.some(function (v) { return v >= 1 && v <= 31; }), down = values.some(function (v) { return v >= 97; });
+    if (up && down && values.every(function (v) { return (v >= 1 && v <= 31) || v >= 97; })) return "twos";
+    return "";
+  }
+
+  // The name a board goes by: its port's name without "MIDI 1", "USB" and the like - and nothing a profile line would cut short (a
+  // "#" starts a note there; a "," separates its port names).
+  function boardName(portName) {
+    return (portName || "").replace(/\s*(midi|usb|audio)\s*\d*$/i, "").replace(/[#,]/g, " ").replace(/\s+/g, " ").trim() || "Unknown controller";
+  }
+
+  // A starting point for Animus Engine Pro's controller database (sysexdb.json, version 3), in its own shape: what the app knows a
+  // board by (core/AnimusDeviceCore.h, matchProfile) - the family and member of its answer to "who are you?" name the model
+  // exactly, with its maker; else its port's name. "probable" until the developer has seen it work with the hardware.
   function suggestProfile(portName, portManufacturer, identity, when) {
-    var name = (portName || "").replace(/\s*(midi|usb|audio)\s*\d*$/i, "").trim() || "Unknown controller";
-    var id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    var name = boardName(portName);
+    var match = { namePatterns: [name.toLowerCase()], sysexManufacturer: identity ? identity.manufacturer : null };
+    if (identity) { match.family = identity.family; match.member = identity.member; }
     return {
-      id: id,
+      id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "unknown-controller",
       name: name,
       vendor: portManufacturer || "",
+      protocol: "midi",
       confidence: "probable",
-      notes: "Captured by a tester with the Animus Music Tech controller capture, " + when + ". Check with the hardware, then mark verified.",
-      match: {
-        namePatterns: [name.toLowerCase()],
-        sysexManufacturer: identity ? identity.manufacturer : null
-      },
-      identity: identity ? { family: identity.family, member: identity.member, revision: identity.revision } : null
+      notes: "Captured by a tester with the Animus Music Tech controller capture, " + when + ". Check with the hardware, then mark verified." +
+             (identity ? " Its identity reply: " + identity.raw + "." : " It did not answer the identity inquiry."),
+      match: match,
+      activation: { mode: "plug-and-play", driverRequiredOnWindows: false, initSysex: [], userSetupHint: null }
     };
+  }
+
+  var KIND_WORDS = { aftertouch: "aftertouch", pitchbend: "pitch bend", pressure: "channel pressure", program: "program change" };
+
+  function pad(text, width) { text = String(text); while (text.length < width) text += " "; return text; }
+  function hex2(n) { return (n < 16 ? "0" : "") + n.toString(16).toUpperCase(); }
+  function oneLine(text) { return String(text).replace(/[\r\n]+/g, " ").trim(); }
+
+  // A first draft of the board's profile (Resources/controllers/<id>.txt - the app's README says how one is written), as its lines:
+  // one for every control the tester touched, in the order they touched them, in the profile's own terms - the channel counted from
+  // 1, the number in hex - each "free" (nothing yet: a spare) with the tester's name for it as its note. Writing the profile is
+  // then giving each line its name. A 14-bit control's second CC (the fine half, 32 above the first) is "ignore" already; an
+  // encoder's reading is written after "free", so naming it ("jog") finishes the line. What a profile has no line for (pitch bend,
+  // aftertouch...) is listed as a note. Every line is one the app reads, so the draft works as it is: the board is known by its
+  // name, and its spare buttons are MIDI learn's on the board's own map.
+  function draftBoardProfile(controls, profile, identity, when) {
+    var lines = [
+      "# A first draft of this board's profile, written by the Animus Music Tech controller capture (" + when + ") from what the",
+      "# board sent. Each control the tester touched is a line, \"free\" (nothing yet), with their name for it after the #: give",
+      "# each line its name from Resources/controllers/README.md (\"The names\") and check it against the maker's MIDI list.",
+      "board   " + profile.name,
+      "names   " + profile.match.namePatterns.join(", "),
+      "decks   2                    # a guess: 4 if the board has four decks",
+      identity ? "# Its answer to \"who are you?\": maker " + identity.manufacturer + ", family " + identity.family + ", member " + identity.member +
+                 " (" + identity.raw + ")"
+               : "# It did not answer \"who are you?\" (many boards don't): it is known by its port's name."
+    ];
+    var rows = [], notes = [], seen = {};
+    (controls || []).forEach(function (c) { seen[c.control] = c; });
+    (controls || []).forEach(function (c) {
+      var said = c.labels && c.labels.length ? c.labels.map(oneLine).join(" / ") : "(not named)";
+      if (c.kind === "note" || c.kind === "cc") {
+        var what = "free", note = said;
+        if (c.kind === "cc") {
+          var coarse = c.number >= 32 && c.number < 64 ? seen["cc:" + c.channel + ":" + (c.number - 32)] : null;
+          if (coarse) { what = "ignore"; note = said + " - the fine half of CC " + hex2(coarse.number) + " (a 14-bit control)"; }
+          else {
+            var reading = readingOf(c.values);
+            if (reading) { what = "free " + reading; note = said + (reading === "relative" ? " - an encoder resting at 64" : " - an encoder: 1 up, 127 down"); }
+          }
+        }
+        rows.push([c.kind, String(c.channel), hex2(c.number), what, note]);
+      } else if (KIND_WORDS[c.kind]) {
+        notes.push("# " + KIND_WORDS[c.kind] + " on channel " + c.channel + (c.number !== undefined && c.kind === "aftertouch" ? ", note " + hex2(c.number) : "") +
+                   " - " + said + ": a profile has no line for " + KIND_WORDS[c.kind] + " yet");
+      }
+    });
+    if (!rows.length && !notes.length) lines.push("", "# Nothing was recorded: no control to write down.");
+    if (rows.length) {
+      var w = [5, 3, 3, 14];
+      rows.forEach(function (r) { for (var k = 0; k < 4; k++) w[k] = Math.max(w[k], r[k].length); });
+      lines.push("");
+      rows.forEach(function (r) { lines.push(pad(r[0], w[0] + 2) + pad(r[1], w[1] + 2) + pad(r[2], w[2] + 2) + pad(r[3], w[3] + 2) + "# " + r[4]); });
+    }
+    if (notes.length) { lines.push(""); Array.prototype.push.apply(lines, notes); }
+    return lines;
   }
 
   // The file a tester sends in.
   function buildCapture(info) {
     var identity = info.identityBytes ? parseIdentity(info.identityBytes) : null;
+    var controls = summarise(info.events);
+    var suggested = suggestProfile(info.input && info.input.name, info.input && info.input.manufacturer, identity, info.when);
     return {
       format: "animus-controller-capture",
-      version: 1,
+      version: 2,                                            // 2: the database's version 3 shape, and the board profile's draft
       captured: info.when,
       browser: info.userAgent,
       controller: {
@@ -141,8 +221,9 @@
         identityRaw: info.identityBytes ? hex(info.identityBytes) : null,
         answeredInquiry: !!identity
       },
-      suggestedProfile: suggestProfile(info.input && info.input.name, info.input && info.input.manufacturer, identity, info.when),
-      controls: summarise(info.events),
+      suggestedProfile: suggested,
+      boardProfile: draftBoardProfile(controls, suggested, identity, info.when),
+      controls: controls,
       sysexSeen: info.events.filter(function (e) { return e.bytes[0] === 0xF0; }).map(function (e) { return hex(e.bytes); }).slice(0, 50),
       events: info.events.slice(0, 5000).map(function (e) { return { t: Math.round(e.t), label: e.label || "", bytes: hex(e.bytes) }; }),
       truncated: info.events.length > 5000
@@ -150,5 +231,6 @@
   }
 
   return { IDENTITY_REQUEST: IDENTITY_REQUEST, hex: hex, describe: describe, controlKey: controlKey, parseIdentity: parseIdentity,
-           summarise: summarise, suggestProfile: suggestProfile, buildCapture: buildCapture };
+           summarise: summarise, readingOf: readingOf, suggestProfile: suggestProfile, draftBoardProfile: draftBoardProfile,
+           buildCapture: buildCapture };
 });
