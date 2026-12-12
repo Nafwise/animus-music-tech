@@ -1,12 +1,11 @@
 """Preview the Animus Music Tech site on this computer, the way GitHub Pages serves it.
 
-    python tools/serve.py               the site at http://127.0.0.1:8765/animus-music-tech/
+    python tools/serve.py               the site at http://127.0.0.1:8765/
     python tools/serve.py --port 9000   on another port
 
-GitHub Pages serves this repository as a project site, under /animus-music-tech/, so the preview does too - that's what the
-404 page's <base href> expects. http://127.0.0.1:8765/ forwards there. Only this computer can reach it (it listens on
-127.0.0.1). A missing page gets 404.html and a folder isn't listed, as on GitHub Pages. Every reload shows the latest edit.
-Ctrl+C stops it.
+GitHub Pages serves this repository at the root of its own domain, animusmusictech.com (the CNAME file), so the preview
+does too - that's what the 404 page's <base href> expects. Only this computer can reach it (it listens on 127.0.0.1). A
+missing page gets 404.html and a folder isn't listed, as on GitHub Pages. Every reload shows the latest edit. Ctrl+C stops it.
 """
 import argparse
 import http.server
@@ -15,7 +14,7 @@ import sys
 import urllib.parse
 
 SITE = pathlib.Path(__file__).resolve().parent.parent
-BASE = "/animus-music-tech/"      # the repository's name: where GitHub Pages puts the site
+BASE = "/"      # where GitHub Pages puts the site: its own domain's root ("/animus-music-tech/" without the CNAME)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -29,7 +28,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def under_base(self):
         """Only what's under BASE is the site. True: self.path now names the file; False: already answered."""
         path = urllib.parse.urlsplit(self.path).path
-        if path in ("/", BASE.rstrip("/")):
+        if BASE != "/" and path in ("/", BASE.rstrip("/")):          # at the root there's nothing to forward to
             self.send_response(301)
             self.send_header("Location", BASE)
             self.send_header("Content-Length", "0")

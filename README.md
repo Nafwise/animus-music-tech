@@ -1,6 +1,6 @@
 # Animus Music Tech - the website
 
-Live at **https://nafwise.github.io/animus-music-tech/**. Every push to `main` publishes the site.
+Live at **https://animusmusictech.com**. The old address, https://nafwise.github.io/animus-music-tech/, forwards there. Every push to `main` publishes the site.
 
 It has these pages:
 
@@ -41,7 +41,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 python tools/serve.py
 ```
 
-Open http://127.0.0.1:8765/animus-music-tech/, the same path as the live site (http://127.0.0.1:8765 forwards there). Only this computer can see it, and Ctrl+C stops it. Use the server: the download buttons and the controller capture don't work when a page is opened straight from the folder.
+Open http://127.0.0.1:8765/, the site's root, as on the live site. Only this computer can see it, and Ctrl+C stops it. Use the server: the download buttons and the controller capture don't work when a page is opened straight from the folder.
 
 ## Test it
 
@@ -100,16 +100,19 @@ The site follows the stricter German rules, because some of the people intereste
 
 The site is published by GitHub Pages from the `main` branch, folder `/`, of `Nafwise/animus-music-tech`. Push to `main`, and it's live a minute or two later.
 
-- **The path:** this is a project site, so it lives under `/animus-music-tech/`, the repository's name. Every page uses relative links, so they don't care. The exceptions are `404.html`'s `<base href="/animus-music-tech/">` and `BASE` in `tools/serve.py`: if the repository is renamed, change both.
-- **Your own domain:** add it under Settings > Pages > Custom domain. Then the site is at the domain's root, so set `404.html`'s base to `"/"` and `BASE` in `serve.py` to `"/"`.
+- **The domain:** `animusmusictech.com`, registered at IONOS (12 December 2026; it renews every year there). The `CNAME` file names it, and the site lives at its root. Every page uses relative links, so they don't care; the exceptions are `404.html`'s `<base href="/">` and `BASE` in `tools/serve.py`.
+  - **Its DNS, at IONOS (Domains & SSL > animusmusictech.com > DNS):** four `A` records for `@` (185.199.108.153, .109, .110 and .111.153) and four `AAAA` records (2606:50c0:8000::153, 8001, 8002 and 8003), GitHub Pages' addresses, plus `CNAME www` -> `nafwise.github.io`. GitHub sends `www` on to the bare domain. The mail records (MX, SPF, DKIM, DMARC, autodiscover) are IONOS's own and were left as they came.
+  - **Order matters:** point the DNS at GitHub *first*, and only then add the domain to `CNAME`. With the domain set and the DNS still elsewhere, GitHub forwards every visitor to the wrong server (it happened for a few minutes on 12 December 2026).
+  - **Giving the domain up:** delete `CNAME` first. Otherwise the old address forwards to a domain that no longer leads here.
+  - **Without the domain** the site would be back under `/animus-music-tech/`: set both of those to that path.
 - **`.nojekyll`** tells GitHub to serve the files exactly as they are.
-- **https:** GitHub Pages serves over https, which the controller capture needs, because browsers only allow Web MIDI on secure pages.
+- **https:** GitHub Pages serves over https (a free certificate for the domain, renewed by GitHub, with "Enforce HTTPS" on), which the controller capture needs, because browsers only allow Web MIDI on secure pages.
 
 ## When the logo and banner arrive
 
 - **Logo:** every page's header has `<span class="mark-ring" aria-hidden="true"></span>`, the gradient ring. Replace it with `<img class="mark-img" src="assets/img/logo.svg" alt="">` (a note in `site.css` marks the spot). The browser tab's icon is `assets/img/favicon.svg`.
 - **Banner:** the landing page's hero has a comment marking the spot, above `<div class="spectrum" ...>` (the moving bars). Replace that element with `<img class="banner-img" src="assets/img/banner.png" alt="Animus Music Tech">`. The `banner-img` style is already in `site.css`.
-- **Link previews:** add `<meta property="og:image" content="https://nafwise.github.io/animus-music-tech/assets/img/banner.png">` to each page's head. Links shared on Instagram, Discord and similar apps then show the banner. `index.html` and `pro.html` already have `og:title` and `og:description`.
+- **Link previews:** add `<meta property="og:image" content="https://animusmusictech.com/assets/img/banner.png">` to each page's head. Links shared on Instagram, Discord and similar apps then show the banner. `index.html` and `pro.html` already have `og:title` and `og:description`.
 - **Colours:** the palette is the variables at the top of `site.css` (`--purple`, `--fuchsia`, `--cyan` and the rest). Change them there and the whole site follows.
 
 ## Fonts
