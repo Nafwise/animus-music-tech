@@ -225,5 +225,77 @@ test("buildCapture: the file a tester sends in", function () {
   assert.ok(empty.boardProfile.some(function (l) { return /Nothing was recorded/.test(l); }));
 });
 
+// ---- the upload ----------------------------------------------------------------------------------------------------------
+var SETTINGS = { projectId: "animus-sysexdb", apiKey: "TEST-KEY" };
+function counting(n) { var b = []; for (var i = 0; i < n; i++) b.push(i * 13 + 7); return b; }
+function sampleCapture() {
+  var port = { name: "DDJ-400 MIDI 1", manufacturer: "Pioneer DJ", version: "" };
+  return M.buildCapture({ when: "2026-12-12T10:00:00.000Z", userAgent: "test", input: port, output: port, identityBytes: threeByteId,
+                          events: [{ t: 0, label: "Left PLAY", bytes: [0x90, 0x0B, 0x7F] }, { t: 3, label: "Left jog", bytes: [0xB0, 0x22, 65] }] });
+}
+
+test("newReference: 20 letters and digits, from the bytes it is given", function () {
+  var r = M.newReference(counting);
+  assert.ok(/^[A-Za-z0-9]{20}$/.test(r), r);
+  assert.strictEqual(M.newReference(counting), r);                                       // the same bytes, the same reference
+  assert.notStrictEqual(M.newReference(function (n) { return counting(n).map(function (x) { return x + 1; }); }), r);
+});
+
+test("uploadRequest: Firestore's commit, to captures/<reference>, the server's time, only if it is new", function () {
+  var req = M.uploadRequest(sampleCapture(), "ABCDEFGHIJ0123456789", SETTINGS);
+  assert.strictEqual(req.url, "https://firestore.googleapis.com/v1/projects/animus-sysexdb/databases/(default)/documents:commit?key=TEST-KEY");
+  var body = JSON.parse(req.body);
+  assert.strictEqual(body.writes.length, 1);
+  var w = body.writes[0];
+  assert.strictEqual(w.update.name, "projects/animus-sysexdb/databases/(default)/documents/captures/ABCDEFGHIJ0123456789");
+  assert.deepStrictEqual(w.updateTransforms, [{ fieldPath: "receivedAt", setToServerValue: "REQUEST_TIME" }]);
+  assert.deepStrictEqual(w.currentDocument, { exists: false });
+});
+
+test("uploadRequest: exactly the fields the database's rules allow, each the type they check", function () {
+  var c = sampleCapture();
+  var f = JSON.parse(M.uploadRequest(c, "ABCDEFGHIJ0123456789", SETTINGS).body).writes[0].update.fields;
+  // Tools/Firebase/firestore.rules: format, version, controller, profileId, identity, controls, events, captured, receivedAt (the
+  // transform), capture - and no others.
+  assert.deepStrictEqual(Object.keys(f).sort(), ["capture", "captured", "controller", "controls", "events", "format", "identity", "profileId", "version"]);
+  assert.deepStrictEqual(f.format, { stringValue: "animus-controller-capture" });
+  assert.deepStrictEqual(f.version, { integerValue: "2" });
+  assert.deepStrictEqual(f.controller, { stringValue: "DDJ-400 MIDI 1" });
+  assert.deepStrictEqual(f.profileId, { stringValue: "ddj-400" });
+  assert.deepStrictEqual(f.identity, { stringValue: M.hex(threeByteId) });
+  assert.deepStrictEqual(f.controls, { integerValue: "2" });
+  assert.deepStrictEqual(f.events, { integerValue: "2" });
+  assert.deepStrictEqual(f.captured, { stringValue: "2026-12-12T10:00:00.000Z" });
+  assert.deepStrictEqual(JSON.parse(f.capture.stringValue), c);                          // the capture itself, whole
+});
+
+test("uploadRequest: the short fields cut to the rules' lengths; no reply, no identity", function () {
+  var c = sampleCapture();
+  c.controller.input.name = new Array(300).join("x");
+  c.controller.identityRaw = null;
+  var f = JSON.parse(M.uploadRequest(c, "ABCDEFGHIJ0123456789", SETTINGS).body).writes[0].update.fields;
+  assert.strictEqual(f.controller.stringValue.length, 200);
+  assert.strictEqual(f.identity.stringValue, "");
+});
+
+test("uploadText: too big for one document - the messages cut until it fits, the summary kept; impossible - nothing", function () {
+  var c = sampleCapture();
+  assert.strictEqual(M.utf8Length("aé€😀"), 1 + 2 + 3 + 4);
+  var long = new Array(400).join("Ā");                                                  // 399 two-byte characters
+  c.events = []; for (var i = 0; i < 5000; i++) c.events.push({ t: i, label: long, bytes: "90 0B 7F" });
+  var up = M.uploadText(c);
+  assert.ok(up && M.utf8Length(up.text) <= M.UPLOAD_MAX_BYTES, "fits");
+  var back = JSON.parse(up.text);
+  assert.strictEqual(back.truncated, true);
+  assert.ok(back.events.length === up.events && up.events < 5000 && up.events > 0, String(up.events));
+  assert.deepStrictEqual(back.controls, c.controls);
+  assert.deepStrictEqual(back.boardProfile, c.boardProfile);
+  var f = JSON.parse(M.uploadRequest(c, "ABCDEFGHIJ0123456789", SETTINGS).body).writes[0].update.fields;
+  assert.strictEqual(f.events.integerValue, String(up.events));                          // the count is of what went up
+  c.boardProfile = [new Array(1000000).join("x")];                                        // the summary alone too big
+  assert.strictEqual(M.uploadText(c), null);
+  assert.strictEqual(M.uploadRequest(c, "ABCDEFGHIJ0123456789", SETTINGS), null);
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

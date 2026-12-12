@@ -230,7 +230,85 @@
     };
   }
 
+  // ---- the upload (capture.html's "Upload to Animus") -----------------------------------------------------------------
+  //  One request, straight to the capture database - a Firestore database in Frankfurt (window.ANIMUS.captureUpload) - with no
+  //  Google script on the page. Its rules (Tools/Firebase/firestore.rules in the app's repo) let a page ADD a capture with exactly
+  //  these fields and nothing else: nobody outside can read, change or delete one.
+
+  var REFERENCE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+  // A capture's reference: 20 letters and digits, made here - the database's id for it, and what the tester can quote back.
+  // `randomBytes(n)` gives n random bytes (the page: crypto.getRandomValues).
+  function newReference(randomBytes) {
+    var bytes = randomBytes(20), out = "";
+    for (var i = 0; i < 20; i++) out += REFERENCE_CHARS.charAt(bytes[i] % REFERENCE_CHARS.length);
+    return out;
+  }
+
+  // The most one upload holds: a database document is at most 1 MiB, and the capture shares it with its few other fields.
+  var UPLOAD_MAX_BYTES = 900000;
+
+  function utf8Length(text) {
+    var n = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c < 0x80) n += 1;
+      else if (c < 0x800) n += 2;
+      else if (c >= 0xD800 && c <= 0xDBFF) { n += 4; i++; }
+      else n += 3;
+    }
+    return n;
+  }
+
+  // The capture as it is uploaded: whole - or, too big for one document, with its list of messages cut (halved until it fits;
+  // the summary of every control and the draft profile stay whole). Null when even no messages at all will not fit.
+  function uploadText(capture) {
+    var text = JSON.stringify(capture);
+    if (utf8Length(text) <= UPLOAD_MAX_BYTES) return { text: text, events: (capture.events || []).length };
+    var keep = (capture.events || []).length;
+    while (true) {
+      keep = Math.floor(keep / 2);
+      var cut = {};
+      for (var k in capture) if (Object.prototype.hasOwnProperty.call(capture, k)) cut[k] = capture[k];
+      cut.events = (capture.events || []).slice(0, keep);
+      cut.truncated = true;
+      text = JSON.stringify(cut);
+      if (utf8Length(text) <= UPLOAD_MAX_BYTES) return { text: text, events: keep };
+      if (keep === 0) return null;
+    }
+  }
+
+  // The request that adds a capture as captures/<reference>: Firestore's REST "commit", the fields the rules allow and no others,
+  // the time the server's own, and only if no capture has that reference yet. Null when the capture will not fit.
+  function uploadRequest(capture, reference, settings) {
+    var up = uploadText(capture);
+    if (!up) return null;
+    var c = capture.controller || {};
+    function text(v, max) { return { stringValue: String(v === undefined || v === null ? "" : v).slice(0, max) }; }
+    function count(v) { return { integerValue: String(Math.max(0, Math.floor(Number(v) || 0))) }; }
+    var base = "projects/" + settings.projectId + "/databases/(default)/documents";
+    return {
+      url: "https://firestore.googleapis.com/v1/" + base + ":commit?key=" + encodeURIComponent(settings.apiKey),
+      body: JSON.stringify({ writes: [{
+        update: { name: base + "/captures/" + reference, fields: {
+          format: text(capture.format, 40),
+          version: count(capture.version),
+          controller: text(c.input && c.input.name, 200),
+          profileId: text(capture.suggestedProfile && capture.suggestedProfile.id, 100),
+          identity: text(c.identityRaw, 120),
+          controls: count((capture.controls || []).length),
+          events: count(up.events),
+          captured: text(capture.captured, 40),
+          capture: { stringValue: up.text }
+        } },
+        updateTransforms: [{ fieldPath: "receivedAt", setToServerValue: "REQUEST_TIME" }],
+        currentDocument: { exists: false }
+      }] })
+    };
+  }
+
   return { IDENTITY_REQUEST: IDENTITY_REQUEST, hex: hex, describe: describe, controlKey: controlKey, parseIdentity: parseIdentity,
            summarise: summarise, readingOf: readingOf, suggestProfile: suggestProfile, draftBoardProfile: draftBoardProfile,
-           buildCapture: buildCapture };
+           buildCapture: buildCapture, newReference: newReference, utf8Length: utf8Length, uploadText: uploadText,
+           uploadRequest: uploadRequest, UPLOAD_MAX_BYTES: UPLOAD_MAX_BYTES };
 });

@@ -17,6 +17,14 @@ window.ANIMUS = {
     //       that notCounted leaves out, so the count stays where it was.
     //  26 - V0.2.020's installer (deleted 2 December 2026, when V0.2.021's took its place).
     carried: 27
+  },
+
+  // The controller capture's "Upload to Animus" (capture.html): a Firestore database in Frankfurt (europe-west3), in the Firebase
+  // project animus-sysexdb. The key only names the project - a Firebase web key is public by design; the database's rules let a
+  // page ADD a capture and nothing else (Tools/Firebase/firestore.rules in the app's repo).
+  captureUpload: {
+    projectId: "animus-sysexdb",
+    apiKey: "AIzaSyBypij4vgj0A5qBn1cS0-otxJwpXFJ5J98"
   }
 };
 // The feedback address is in the pages themselves (feedback.html, legal.html, privacy.html), not here: the feedback page reads

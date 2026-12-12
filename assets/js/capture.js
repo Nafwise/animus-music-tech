@@ -14,6 +14,8 @@
   var askBtn = $("ask"), idStatus = $("identity-status"), idList = $("identity");
   var recordBtn = $("record"), stopBtn = $("stop"), clearBtn = $("clear"), labelBox = $("label"), nextBtn = $("next");
   var logBox = $("log"), counts = $("counts"), saveBtn = $("save"), attachBtn = $("attach"), sendStatus = $("send-status");
+  var uploadBtn = $("upload"), uploadOk = $("upload-ok");
+  var uploading = false, uploadedAs = null;          // what the last upload was of (so the same recording isn't sent twice)
 
   var access = null, input = null, output = null;
   var recording = false, t0 = 0, events = [], identityBytes = null, waitingForIdentity = false, label = "", lastLoggedLabel = null;
@@ -222,7 +224,38 @@
                             identityBytes: identityBytes, events: events });
   }
 
-  function refreshSend() { enable([saveBtn, attachBtn], !!(events.length || identityBytes)); }
+  // What there is to send, as a stamp: an upload is of this - a recording carried on with is a new one.
+  function sendStamp() { return events.length + ":" + (identityBytes ? M.hex(identityBytes) : ""); }
+
+  function refreshSend() {
+    var has = !!(events.length || identityBytes);
+    enable([saveBtn, attachBtn], has);
+    uploadBtn.disabled = !(has && uploadOk.checked && window.ANIMUS && window.ANIMUS.captureUpload && !uploading && uploadedAs !== sendStamp());
+  }
+  uploadOk.addEventListener("change", refreshSend);
+
+  // Upload to Animus: one request, straight to the capture database (midi.js, uploadRequest) - its rules let it ADD this capture
+  // and nothing else. The reference it is stored under is shown, for the tester to quote.
+  uploadBtn.addEventListener("click", function () {
+    var c = capture(), stamp = sendStamp();
+    var reference = M.newReference(function (n) { return crypto.getRandomValues(new Uint8Array(n)); });
+    var req = M.uploadRequest(c, reference, window.ANIMUS.captureUpload);
+    if (!req) { setStatus(sendStatus, "This recording is too big to upload - use Save the file, then attach it on the feedback page.", "bad"); return; }
+    uploading = true;
+    refreshSend();
+    setStatus(sendStatus, "Uploading...");
+    fetch(req.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: req.body })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        uploadedAs = stamp;
+        setStatus(sendStatus, "Uploaded - thank you! Its reference is " + reference + ". Quote it if you write in about this controller, " +
+                              "or to have the capture deleted.", "ok");
+      })
+      .catch(function () {
+        setStatus(sendStatus, "The upload didn't go through. Try again in a moment - or save the file and attach it on the feedback page.", "bad");
+      })
+      .then(function () { uploading = false; refreshSend(); });
+  });
 
   saveBtn.addEventListener("click", function () {
     var c = capture();

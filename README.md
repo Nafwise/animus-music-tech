@@ -86,7 +86,7 @@ The site follows the stricter German rules, because some of the people intereste
   - When the address changes, update `legal.html` and `privacy.html`.
   - The old address stays in this repository's history unless the history is rewritten.
 - **Privacy policy (GDPR and UK GDPR):** `privacy.html`. Update it before adding anything that handles data differently.
-- **No outside requests:** the fonts are served from the site, so no visitor is sent to Google for them. The only outside requests go to GitHub, which hosts the site; they are the pages themselves and the download button's release lookup.
+- **No outside requests:** the fonts are served from the site, so no visitor is sent to Google for them. The only outside requests go to GitHub, which hosts the site; they are the pages themselves and the download button's release lookup. The one exception is the controller capture's **Upload to Animus**: only after the visitor ticks its consent box and presses the button, one request goes to Cloud Firestore (the Firebase project `animus-sysexdb`, in Frankfurt), as `privacy.html#capture` says. No Google script is loaded for it: the page posts to Firestore's REST API itself. The database's rules (in the app's repo, `Tools/Firebase/firestore.rules`) let a page add a capture and nothing else.
 - **No cookies, and nothing stored in the browser:** the only exception is the controller capture's hand-over to the feedback page, which is strictly necessary (§ 25 TDDDG). Storing anything else, such as analytics, a "remember me" or a cache, would need a consent banner.
 - **Never add without a consent step and a privacy-policy update:**
   - analytics;

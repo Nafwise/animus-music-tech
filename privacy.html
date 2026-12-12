@@ -37,7 +37,8 @@
       <p class="eyebrow">Privacy</p>
       <h1 style="font-size: clamp(30px, 5vw, 52px)">Privacy <span class="grad-text">policy</span></h1>
       <p class="lead">The short version: this site sets no cookies, runs no analytics or ads, and doesn't track you. Its fonts are
-        on the site itself. Your browser talks to GitHub, which hosts the site, and to no one else unless you click a link.</p>
+        on the site itself. Your browser talks to GitHub, which hosts the site, and to no one else unless you click a link - or
+        choose to upload a controller capture.</p>
     </div>
   </section>
 
@@ -94,12 +95,33 @@
         <li><b>Do you have to?</b> No. Everything is optional; without your email I just can't reply.</li>
       </ul>
 
-      <h2>The controller capture</h2>
-      <p>The capture page runs entirely in your browser. It uses Web MIDI to listen to your controller, after your browser asks
-        your permission. Nothing is sent anywhere. If you press "Attach to my feedback", the recording is kept in your browser's
-        session storage, for that tab only, so the feedback page can include it. It's deleted when you close the tab or press
-        Remove. That storage is strictly necessary for the feature you asked for (&sect;&nbsp;25 (2) no. 2 TDDDG), so it needs no
-        consent. It's the only thing this site ever stores in your browser.</p>
+      <h2 id="capture">The controller capture</h2>
+      <p>The capture page runs in your browser. It uses Web MIDI to listen to your controller, after your browser asks your
+        permission. Nothing leaves your browser unless you choose to send it, in one of three ways:</p>
+      <ul class="list">
+        <li><b>Upload to Animus</b> - only if you tick the box and press the button. The page sends the capture to Animus Music
+          Tech's capture database: Cloud Firestore, run by Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland)
+          as my processor, and stored in Frankfurt, Germany. What's sent is the file the page makes: your controller's name and
+          the messages it sent, the names you typed for its controls, the time you made it, and your browser's name and version.
+          Like any request on the internet, it also shows Google your IP address. It carries no name or email address, and nothing
+          else from your computer. Only I can read the captures.</li>
+        <li><b>Attach to my feedback</b> - the recording is kept in your browser's session storage, for that tab only, so the
+          feedback page can include it. It's deleted when you close the tab or press Remove. That storage is strictly necessary
+          for the feature you asked for (&sect;&nbsp;25 (2) no. 2 TDDDG), so it needs no consent. It's the only thing this site
+          ever stores in your browser.</li>
+        <li><b>Save the file</b> - it's saved to your computer and stays there.</li>
+      </ul>
+      <p>For an upload:</p>
+      <ul class="list">
+        <li><b>Why, and the legal basis:</b> to make your controller work in Animus - Art. 6 (1) (a) GDPR, your consent, given
+          with the tick box. You can withdraw it at any time: email me the reference the page showed you after the upload, and I'll
+          delete that capture.</li>
+        <li><b>How long:</b> as long as it helps support your controller. You can ask for it to be deleted sooner at any time.</li>
+        <li><b>Outside the EU:</b> the database is in Frankfurt, but Google may reach it from other countries, including the USA,
+          to run the service. Google states that it complies with the EU-U.S. Data Privacy Framework.
+          <a href="https://firebase.google.com/support/privacy" rel="noopener">Firebase's privacy and security information</a>.</li>
+        <li><b>Do you have to?</b> No. Saving the file, or attaching it to your feedback, works just as well.</li>
+      </ul>
 
       <h2>Links to other sites</h2>
       <p>The links to Instagram, Twitch, Ko-fi and GitHub are plain links. Nothing loads from those sites, and they learn nothing about
@@ -128,7 +150,7 @@
         authority where you live or work - in Germany, the data-protection authority of your federal state.</p>
 
       <h2>Changes</h2>
-      <p>If the site starts handling data differently, this page changes first. Last updated: 11 December 2026.</p>
+      <p>If the site starts handling data differently, this page changes first. Last updated: 12 December 2026.</p>
     </div></div>
   </section>
 </main>
