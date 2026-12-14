@@ -77,7 +77,7 @@
             Nudge it from the keyboard; the nudge is saved with the track.</p></div>
         <div class="card"><div class="icon" aria-hidden="true">BPM</div><h3>Readable numbers</h3>
           <p class="muted">Whole BPMs as they play, the key, and waveforms that stretch with the tempo - two decks at the same BPM draw
-            their beats the same distance apart.</p></div>
+            their beats the same distance apart. Two waveforms that follow the layer switches, or all four stacked.</p></div>
         <div class="card"><div class="icon" aria-hidden="true">&#9835;</div><h3>Now Playing</h3>
           <p class="muted">The track the room is hearing - artwork, title, artist, BPM, key and its spectrum - big enough to read on a
             stream or in a video, and steady through a blend.</p></div>
@@ -125,9 +125,9 @@
         <div class="card"><h3>Ten pad FX</h3>
           <p class="muted">Echo, dub echo, space echo, reverb, flanger, phaser, filter sweep, crush, auto filter and master tempo - held
             on the pads. A panic button ends every tail at once.</p></div>
-        <div class="card"><h3>Eight pad modes</h3>
-          <p class="muted">Hot cues, auto loops, rolls, a slicer, the sampler, fader cuts, pitch play and scratch banks. Rolls and the
-            slicer slip: let go and the track is where it would have been.</p></div>
+        <div class="card"><h3>Eleven pad modes</h3>
+          <p class="muted">Hot cues, auto loops, rolls, a slicer, the sampler, fader cuts, pitch play, scratch banks, beat jump, key shift
+            and a keyboard. Rolls and the slicer slip: let go and the track is where it would have been.</p></div>
         <div class="card"><h3>Colour FX</h3>
           <p class="muted">One colour FX knob per channel, the effect stepped from the controller, with its own kill.</p></div>
         <div class="card"><h3>Sampler</h3>
@@ -146,10 +146,13 @@
         <ul class="list muted">
           <li><b>Built against the Numark NS4FX</b> - its screens, its lights in Serato's layout, its Shift layer and its assign
             switches.</li>
-          <li><b>Other boards through profiles</b>: the Pioneer DJ DDJ-400 and DDJ-FLX4 so far, each control doing what its label says,
-            with their lights - more as testers send captures.</li>
+          <li><b>Other boards through profiles</b>: the Pioneer DJ DDJ-400 and DDJ-FLX4, each control doing what its label says, with
+            their lights - more as testers send captures.</li>
+          <li><b>New: the Pioneer DJ DDJ-FLX10</b>, built from AlphaTheta's own MIDI list and waiting on its first real board: its four
+            decks, its pads lit in colours you choose, and its jog screens' numbers - time, BPM, pitch, key, sync and the turning
+            marker. A test window shows a jog screen as the board would.</li>
           <li><b>Launchpad</b> support, with per-deck pad quadrants.</li>
-          <li><b>Any MIDI controller</b>: a mapper with 86 actions in 14 categories, learned from a touch of the control.</li>
+          <li><b>Any MIDI controller</b>: a mapper with 101 actions in 16 categories, learned from a touch of the control.</li>
           <li><b>Controller detection</b>: the app asks a controller who it is the moment it's plugged in.</li>
           <li><b>Headphones on any output</b> - even a different device from the speakers, kept in time with them.</li>
           <li><b>A mic input</b> that ducks the music, and knows when it's only hearing the app's own output coming back.</li>
@@ -169,7 +172,8 @@
       <div class="grid three">
         <div class="card"><h3>Your library, left where it is</h3>
           <p class="muted">Scans your Music folder in place and never writes to it; folders become crates. Duplicate detection built
-            in, and the Night Shift separates stems for every track while you sleep.</p></div>
+            in, the Night Shift separates stems for every track while you sleep, and your cue points come with you from Serato or
+            rekordbox.</p></div>
         <div class="card"><h3>Slip, as it should be</h3>
           <p class="muted">With SLIP on, hold a hot cue, ride a loop or scratch, and the track carries on underneath - let go and you
             land exactly where it would have been, on the beat.</p></div>
@@ -220,6 +224,13 @@
           <summary>It won't start</summary>
           <p>Install Microsoft's Visual C++ Redistributable (x64) and try again - most PCs have it already. If it still won't, please
             tell me on the <a href="feedback.html">feedback page</a>.</p>
+        </details>
+        <details>
+          <summary>I'm coming from Serato or rekordbox - do my cues come too?</summary>
+          <p>Yes: Settings &gt; LIBRARY brings in your hot cues (with their names and colours), memory cues and saved loops. Serato's
+            are read straight from your music files; for rekordbox, export your collection as XML first (File &gt; Export Collection
+            in xml format). You see what would come before anything is added, and a cue you've already set in Animus is never
+            overwritten.</p>
         </details>
         <details>
           <summary>Where are my library and settings kept?</summary>
