@@ -1,7 +1,7 @@
 /* ==========================================================================
    AnimusReleases - what the site reads from Animus Engine Pro's GitHub releases, as plain functions (tests/releases_test.js
-   runs them in Node): the newest installer, for the download buttons, the Legends count on the home page, and the
-   authenticity check on the Engine Pro page.
+   runs them in Node): the newest installer of each edition (Engine Pro, and Pro Lite since V0.2.024), for the download
+   buttons, the Legends count on the home page, and the authenticity check on the Engine Pro page.
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -9,34 +9,46 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // The installer, as release.py names it. App updates fetch other files (manifest.txt, manifest.sig and the .bin pieces), so
-  // updating never counts as a download here.
+  // The installers, as release.py names them: Engine Pro's, and Pro Lite's (release.py --lite: the same app without the stems).
+  // App updates fetch other files (manifest.txt / manifest-lite.txt, their .sig and the .bin pieces), so updating never counts
+  // as a download here.
   var INSTALLER = /^AnimusPro-Setup-(\d+)\.(\d+)\.(\d+)\.exe$/;
+  var LITE_INSTALLER = /^AnimusProLite-Setup-(\d+)\.(\d+)\.(\d+)\.exe$/;
+  var EDITION_NAMES = { pro: "Animus Engine Pro", lite: "Animus Pro Lite" };
 
-  // The newest release with an installer (GitHub lists the newest first): { url, size, version, published, page, name }, or
-  // null. name passed INSTALLER, so it is only letters, digits, dots and dashes - safe inside the PowerShell line the page shows.
-  function newestInstaller(releases) {
+  // Which edition's installer a file is ("pro", "lite") and its version ("V0.2.024"), or null.
+  function installerOf(name) {
+    var m = INSTALLER.exec(name), edition = "pro";
+    if (!m) { m = LITE_INSTALLER.exec(name); edition = "lite"; }
+    return m ? { edition: edition, version: "V" + m[1] + "." + m[2] + "." + m[3] } : null;
+  }
+
+  // The newest release with an installer of that edition (GitHub lists the newest first; Engine Pro's unless edition is
+  // "lite"): { url, size, version, published, page, name, edition }, or null. name passed INSTALLER or LITE_INSTALLER, so it
+  // is only letters, digits, dots and dashes - safe inside the PowerShell line the page shows.
+  function newestInstaller(releases, edition) {
+    edition = edition === "lite" ? "lite" : "pro";
     for (var i = 0; i < releases.length; i++) {
       var rel = releases[i];
       if (rel.draft) continue;
       var assets = rel.assets || [];
       for (var j = 0; j < assets.length; j++) {
-        var m = INSTALLER.exec(assets[j].name);
-        if (m) {
-          return { url: assets[j].browser_download_url, size: assets[j].size, version: "V" + m[1] + "." + m[2] + "." + m[3],
-                   published: rel.published_at, page: rel.html_url, name: assets[j].name };
+        var it = installerOf(assets[j].name);
+        if (it && it.edition === edition) {
+          return { url: assets[j].browser_download_url, size: assets[j].size, version: it.version,
+                   published: rel.published_at, page: rel.html_url, name: assets[j].name, edition: edition };
         }
       }
     }
     return null;
   }
 
-  // Every download of every installer still in the releases, as GitHub counts them.
+  // Every download of every installer still in the releases, either edition, as GitHub counts them.
   function installerDownloads(releases) {
     var total = 0;
     releases.forEach(function (rel) {
       if (rel.draft) return;
-      (rel.assets || []).forEach(function (a) { if (INSTALLER.test(a.name)) total += a.download_count || 0; });
+      (rel.assets || []).forEach(function (a) { if (installerOf(a.name)) total += a.download_count || 0; });
     });
     return total;
   }
@@ -49,15 +61,16 @@
   }
 
   // ---- the authenticity check ------------------------------------------------------------------------------------------
-  // Every installer still in the releases that GitHub gives a fingerprint for, newest first: [{ version, sha256 }]. GitHub
-  // measures every file uploaded to a release itself (the asset's digest), so these are the published files, not anyone's word.
+  // Every installer still in the releases that GitHub gives a fingerprint for, either edition, newest first:
+  // [{ version, sha256, edition }]. GitHub measures every file uploaded to a release itself (the asset's digest), so these are
+  // the published files, not anyone's word.
   function installerDigests(releases) {
     var out = [];
     releases.forEach(function (rel) {
       if (rel.draft) return;
       (rel.assets || []).forEach(function (a) {
-        var m = INSTALLER.exec(a.name), d = /^sha256:([0-9a-f]{64})$/i.exec(a.digest || "");
-        if (m && d) out.push({ version: "V" + m[1] + "." + m[2] + "." + m[3], sha256: d[1].toLowerCase() });
+        var it = installerOf(a.name), d = /^sha256:([0-9a-f]{64})$/i.exec(a.digest || "");
+        if (it && d) out.push({ version: it.version, sha256: d[1].toLowerCase(), edition: it.edition });
       });
     });
     return out;
@@ -74,12 +87,14 @@
     return /^[0-9a-f]{64}$/i.test(joined) ? joined.toLowerCase() : "";
   }
 
-  // Is the pasted fingerprint a real Animus Engine Pro installer's? One of:
+  // Is the pasted fingerprint a real Animus installer's (Engine Pro's or Pro Lite's)? One of:
   //   { state: "empty" }                               nothing pasted
   //   { state: "invalid" }                             something, but no fingerprint in it
   //   { state: "unknown" }                             GitHub gave no fingerprints to check against - never say "no"
-  //   { state: "match", version, newest, latest }      that version's installer, exactly as published (newest: is it the
-  //                                                    newest installer? latest: the newest installer's version)
+  //   { state: "match", version, edition, newest, latest }
+  //                                                    that version's installer, exactly as published (edition: "pro" or
+  //                                                    "lite"; newest: is it that edition's newest installer? latest: the
+  //                                                    version of that edition's newest installer)
   //   { state: "nomatch" }                             a fingerprint, but no published installer's
   function checkFingerprint(releases, text) {
     if (!String(text || "").trim()) return { state: "empty" };
@@ -88,11 +103,17 @@
     var known = installerDigests(releases || []);
     if (!known.length) return { state: "unknown" };
     for (var i = 0; i < known.length; i++) {
-      if (known[i].sha256 === mine) return { state: "match", version: known[i].version, newest: i === 0, latest: known[0].version };
+      if (known[i].sha256 !== mine) continue;
+      var edition = known[i].edition, latest = known[i].version;
+      for (var k = 0; k < known.length; k++) {
+        if (known[k].edition === edition) { latest = known[k].version; break; }     // that edition's newest, newest first
+      }
+      return { state: "match", version: known[i].version, edition: edition, newest: latest === known[i].version, latest: latest };
     }
     return { state: "nomatch" };
   }
 
-  return { INSTALLER: INSTALLER, newestInstaller: newestInstaller, installerDownloads: installerDownloads, legends: legends,
+  return { INSTALLER: INSTALLER, LITE_INSTALLER: LITE_INSTALLER, EDITION_NAMES: EDITION_NAMES, installerOf: installerOf,
+           newestInstaller: newestInstaller, installerDownloads: installerDownloads, legends: legends,
            installerDigests: installerDigests, fingerprintIn: fingerprintIn, checkFingerprint: checkFingerprint };
 });

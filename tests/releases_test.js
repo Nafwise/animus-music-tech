@@ -87,7 +87,8 @@ var checked = [
 ].concat(releases);
 
 test("the fingerprints to check against: every published installer GitHub measured, newest first", function () {
-  assert.deepStrictEqual(R.installerDigests(checked), [{ version: "V0.2.020", sha256: REAL }, { version: "V0.2.017", sha256: OLDER }]);
+  assert.deepStrictEqual(R.installerDigests(checked), [{ version: "V0.2.020", sha256: REAL, edition: "pro" },
+                                                       { version: "V0.2.017", sha256: OLDER, edition: "pro" }]);
   var odd = [{ draft: false, assets: [{ name: "AnimusPro-Setup-0.2.022.exe", digest: "md5:abc" }, { name: "x.exe", digest: "sha256:" + REAL }] }];
   assert.deepStrictEqual(R.installerDigests(odd), []);                           // not sha256, not an installer
   assert.deepStrictEqual(R.installerDigests(releases), []);                      // no digests at all
@@ -117,9 +118,9 @@ test("never a slice of a longer run, and nothing else is a fingerprint", functio
 
 test("a real installer is authentic, and says if there's a newer one", function () {
   assert.deepStrictEqual(R.checkFingerprint(checked, REAL.toUpperCase()),
-                         { state: "match", version: "V0.2.020", newest: true, latest: "V0.2.020" });
+                         { state: "match", version: "V0.2.020", edition: "pro", newest: true, latest: "V0.2.020" });
   assert.deepStrictEqual(R.checkFingerprint(checked, "SHA256   " + OLDER + "   C:\\x.exe"),
-                         { state: "match", version: "V0.2.017", newest: false, latest: "V0.2.020" });
+                         { state: "match", version: "V0.2.017", edition: "pro", newest: false, latest: "V0.2.020" });
 });
 
 test("anything else isn't: another file, a draft's, empty or not a fingerprint at all", function () {
@@ -134,6 +135,54 @@ test("with no fingerprints from GitHub it never says a file is fake", function (
   assert.deepStrictEqual(R.checkFingerprint(releases, REAL), { state: "unknown" });
   assert.deepStrictEqual(R.checkFingerprint(null, REAL), { state: "unknown" });
   assert.deepStrictEqual(R.checkFingerprint([], "nope"), { state: "invalid" });
+});
+
+// ---- Animus Pro Lite (V0.2.024): its own installer in the same releases --------------------------------------------------
+var LITE = "1".repeat(64), LITE_OLD = "2".repeat(64);
+function liteInstaller(v, sha, count) {
+  var a = asset("AnimusProLite-Setup-" + v + ".exe", count || 0);
+  a.size = 98000000;
+  if (sha) a.digest = "sha256:" + sha;
+  return a;
+}
+var both = [
+  { tag_name: "v0.2.025", draft: false, published_at: "2026-12-20T10:00:00Z", html_url: "https://example.test/v0.2.025",
+    assets: [asset("manifest.txt", 0), asset("manifest-lite.txt", 0), liteInstaller("0.2.025", null, 2)] },
+  { tag_name: "v0.2.024", draft: false, published_at: "2026-12-15T10:00:00Z", html_url: "https://example.test/v0.2.024",
+    assets: [installer("0.2.024", REAL), asset("manifest.txt", 4), liteInstaller("0.2.024", LITE, 3), asset("manifest-lite.txt", 4)] },
+  { tag_name: "v0.2.023", draft: false, assets: [liteInstaller("0.2.023", LITE_OLD, 1), installer("0.2.023", OLDER)] }
+];
+
+test("Lite's installer is told apart from Engine Pro's", function () {
+  assert.deepStrictEqual(R.installerOf("AnimusProLite-Setup-0.2.024.exe"), { edition: "lite", version: "V0.2.024" });
+  assert.deepStrictEqual(R.installerOf("AnimusPro-Setup-0.2.024.exe"), { edition: "pro", version: "V0.2.024" });
+  assert.strictEqual(R.installerOf("AnimusProLite-Setup-0.2.024.exe.sig"), null);
+  assert.strictEqual(R.installerOf("manifest-lite.txt"), null);
+  assert.strictEqual(R.INSTALLER.test("AnimusProLite-Setup-0.2.024.exe"), false);  // Pro's button never offers Lite's
+});
+
+test("each edition's download button finds its own newest installer", function () {
+  var pro = R.newestInstaller(both), lite = R.newestInstaller(both, "lite");
+  assert.deepStrictEqual([pro.version, pro.edition, pro.name], ["V0.2.024", "pro", "AnimusPro-Setup-0.2.024.exe"]);
+  assert.deepStrictEqual([lite.version, lite.edition, lite.name, lite.page],
+                         ["V0.2.025", "lite", "AnimusProLite-Setup-0.2.025.exe", "https://example.test/v0.2.025"]);
+  assert.strictEqual(R.newestInstaller(releases, "lite"), null);                  // no Lite yet: its button keeps its link
+  assert.strictEqual(R.newestInstaller(both, "anything").edition, "pro");
+});
+
+test("Lite's downloads are legends too", function () {
+  assert.strictEqual(R.installerDownloads(both), 2 + 3 + 1);                       // Lite 2 + 3 + 1, Pro's have none here
+  assert.strictEqual(R.legends(both, { carried: 27, notCounted: 1 }), 32);
+});
+
+test("a Lite installer is authentic as Lite's, newest among Lite's", function () {
+  assert.deepStrictEqual(R.checkFingerprint(both, LITE),
+                         { state: "match", version: "V0.2.024", edition: "lite", newest: true, latest: "V0.2.024" });
+  assert.deepStrictEqual(R.checkFingerprint(both, LITE_OLD),
+                         { state: "match", version: "V0.2.023", edition: "lite", newest: false, latest: "V0.2.024" });
+  assert.deepStrictEqual(R.checkFingerprint(both, OLDER),
+                         { state: "match", version: "V0.2.023", edition: "pro", newest: false, latest: "V0.2.024" });
+  assert.strictEqual(R.EDITION_NAMES.lite, "Animus Pro Lite");
 });
 
 console.log("\n" + passed + " passed, " + failed + " failed");

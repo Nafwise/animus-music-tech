@@ -45,7 +45,10 @@
         <a class="btn primary" data-download href="https://github.com/Nafwise/Animus-Releases/releases">
           <span data-download-label>Download for Windows</span> <small data-download-size></small>
         </a>
-        <a class="btn ghost" href="#requirements">What you'll need</a>
+        <a class="btn" data-download="lite" href="https://github.com/Nafwise/Animus-Releases/releases">
+          <span data-download-label>Download Lite</span> <small data-download-size></small>
+        </a>
+        <a class="btn ghost" href="#editions">Pro or Lite?</a>
       </div>
       <p class="release-meta" data-release-meta>From GitHub Releases &middot; installs for you alone, no admin rights needed</p>
       <p class="release-meta"><b>Only download Animus from this page</b> or its
@@ -81,6 +84,15 @@
         <div class="card"><div class="icon" aria-hidden="true">&#9835;</div><h3>Now Playing</h3>
           <p class="muted">The track the room is hearing - artwork, title, artist, BPM, key and its spectrum - big enough to read on a
             stream or in a video, and steady through a blend.</p></div>
+        <div class="card"><div class="icon" aria-hidden="true">&#9998;</div><h3>Make it yours</h3>
+          <p class="muted">Skins: 25 colours - the waveforms, the beat counter, the decks, the boxes, the text - a background picture
+            behind everything and a border laid over it. Share a skin as one <b>.animusskin</b> file, or bring in somebody else's.</p></div>
+        <div class="card"><div class="icon" aria-hidden="true">&#9974;</div><h3>Full screen</h3>
+          <p class="muted">Animus fills the whole display - no taskbar, no title bar - until you close it, and EXIT or Alt+F4 ask
+            first while the music plays on. Rather have a window? One switch in Settings.</p></div>
+        <div class="card"><div class="icon" aria-hidden="true">&#8981;</div><h3>Find it by tempo and key</h3>
+          <p class="muted">Type <b>174bpm 9A</b> in the library and only those tracks show - or a range like <b>170-176bpm</b>, or
+            just a key. Every row shows its BPM and key.</p></div>
       </div>
     </div>
   </section>
@@ -97,7 +109,8 @@
           <li>Stems are finished before they're saved - they add back up to the track, and the bass keeps all of its low end, so
             cutting it takes the whole bassline.</li>
           <li>The Night Shift can work through your library in the background, making <em>Best</em> stems from two separators.</li>
-          <li>Rather not split anything? Switch the mixer to EQ in Settings.</li>
+          <li>Rather not split anything? Switch the mixer to EQ in Settings - or get <a href="#editions">Animus Pro Lite</a>, which
+            leaves the separator out altogether.</li>
         </ul>
       </div>
       <div class="card">
@@ -133,7 +146,8 @@
         <div class="card"><h3>Sampler</h3>
           <p class="muted">Five banks - vocals, horns, bass, drums and deck FX - remembered from one launch to the next.</p></div>
         <div class="card"><h3>Auto DJ and Auto Blend</h3>
-          <p class="muted">Let it mix for you, or hand it one blend at a time.</p></div>
+          <p class="muted">Let it mix for you, or hand it one blend at a time. The next track is matched and lined up beat for beat,
+            the bass swap turned rather than switched, and afterwards it glides home to its own tempo. Your hand always wins.</p></div>
       </div>
     </div>
   </section>
@@ -191,6 +205,49 @@
     </div>
   </section>
 
+  <section id="editions">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Two downloads, one app</p>
+        <h2>Pro or Lite?</h2>
+        <p class="lead">Animus Pro Lite is the same app without the stem separator: every deck, effect, pad mode, controller and skin,
+          and the same track analysis, in a fraction of the download.</p>
+      </div>
+      <div class="grid two">
+        <div class="card app">
+          <h3>Animus Engine Pro</h3>
+          <ul class="list muted">
+            <li><b>Stems on your own PC</b>: bass, vocals and drums on the mixer's three faders, and the Night Shift working through
+              your library while you sleep.</li>
+            <li>Everything on this page.</li>
+            <li>About 4.5 GB installed (a 1.6 GB download). An NVIDIA graphics card makes the stems much faster.</li>
+          </ul>
+          <div class="actions" style="margin-top: 18px">
+            <a class="btn primary" data-download href="https://github.com/Nafwise/Animus-Releases/releases">
+              <span data-download-label>Download for Windows</span> <small data-download-size></small>
+            </a>
+          </div>
+        </div>
+        <div class="card app" style="--accent: linear-gradient(90deg, var(--cyan), var(--green))">
+          <h3>Animus Pro Lite</h3>
+          <ul class="list muted">
+            <li><b>Everything but the stems</b>: the analysis (BPM, key, beat grids, drops), four decks, every effect and pad mode,
+              Auto DJ, skins and every controller.</li>
+            <li>The mixer's three faders are a HI, MID and LOW EQ.</li>
+            <li>About 300 MB installed (an 87 MB download), with no graphics card needed.</li>
+            <li>Sits beside Engine Pro without touching it: its own library, settings and updates (run one at a time).</li>
+          </ul>
+          <div class="actions" style="margin-top: 18px">
+            <a class="btn" data-download="lite" href="https://github.com/Nafwise/Animus-Releases/releases">
+              <span data-download-label>Download Lite</span> <small data-download-size></small>
+            </a>
+          </div>
+          <p class="release-meta" data-release-meta="lite" style="margin: 10px 0 0">From GitHub Releases &middot; installs for you alone, no admin rights needed</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="requirements">
     <div class="wrap split">
       <div>
@@ -198,7 +255,8 @@
         <h2>System requirements</h2>
         <ul class="list muted">
           <li>Windows 10 or 11, 64-bit.</li>
-          <li>About 4.5 GB of disk space (a 1.6 GB download) - most of it is the stem separator.</li>
+          <li>About 4.5 GB of disk space (a 1.6 GB download) - most of it is the stem separator. Animus Pro Lite needs about
+            300 MB (an 87 MB download).</li>
           <li>An NVIDIA graphics card makes stem separation much faster; without one it runs on the processor.</li>
           <li>A DJ controller is optional: keyboard and mouse work too.</li>
           <li>The internet only for updates and the stem model's one-time download.</li>
@@ -218,7 +276,7 @@
         <details>
           <summary>Why is the download so big?</summary>
           <p>Stem separation runs on your own PC, so the app carries PyTorch, Demucs and NVIDIA's GPU libraries with it. Updates after
-            that only download what changed.</p>
+            that only download what changed. Don't need stems? <a href="#editions">Animus Pro Lite</a> leaves all of that out.</p>
         </details>
         <details>
           <summary>It won't start</summary>
@@ -255,6 +313,10 @@
           <li><b>Open PowerShell:</b> press Start, type <b>PowerShell</b> and press Enter.</li>
           <li><b>Paste this line into it and press Enter.</b> It only reads the installer and copies its fingerprint to your
             clipboard, so it prints nothing when it works.
+            <div class="choices" role="radiogroup" aria-label="Which download" style="margin-top: 10px">
+              <label class="choice"><input type="radio" name="verify-edition" value="pro" data-verify-edition checked><span>Engine Pro</span></label>
+              <label class="choice"><input type="radio" name="verify-edition" value="lite" data-verify-edition><span>Pro Lite</span></label>
+            </div>
             <div class="verify-cmd">
               <code data-verify-command>(Get-FileHash "$env:USERPROFILE\Downloads\AnimusPro-Setup-0.2.020.exe").Hash | Set-Clipboard</code>
               <button class="btn small" type="button" data-verify-copy>Copy</button>

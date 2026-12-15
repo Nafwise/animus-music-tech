@@ -5,8 +5,8 @@ window.ANIMUS = {
   // Where Animus Engine Pro's installers and updates are published (GitHub Releases).
   releasesRepo: "Nafwise/Animus-Releases",
 
-  // The Legends count on the home page: downloads of the Animus Engine Pro installer (every AnimusPro-Setup-*.exe in the
-  // releases), as GitHub counts them. App updates fetch other files, so they never count.
+  // The Legends count on the home page: downloads of the installers in the releases - every AnimusPro-Setup-*.exe, and from
+  // V0.2.024 every Pro Lite AnimusProLite-Setup-*.exe - as GitHub counts them. App updates fetch other files, so they never count.
   legends: {
     // Downloads before the count started on 25 November 2026 - the developer's own tests - so it began at 0. To leave out
     // another test download of your own, add 1.

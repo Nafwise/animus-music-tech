@@ -62,30 +62,48 @@
     });
   }
 
-  function show(found) {
+  // A size as people read it: 1.58 GB, or 98 MB under a gigabyte.
+  function sizeText(bytes) { return bytes >= 1e9 ? (bytes / 1e9).toFixed(2) + " GB" : Math.max(1, Math.round(bytes / 1e6)) + " MB"; }
+
+  // Each edition's newest installer: Engine Pro's on the plain data-download buttons, Pro Lite's on data-download="lite" (and
+  // the same for data-release-meta). Until GitHub answers, or with no installer of that edition yet, a button keeps its link.
+  var newest = { pro: null, lite: null };
+  function show(releases) {
+    ["pro", "lite"].forEach(function (edition) {
+      var found = R.newestInstaller(releases, edition);
+      newest[edition] = found;
+      if (!found) return;
+      var size = sizeText(found.size);
+      buttons.forEach(function (b) {
+        if ((b.getAttribute("data-download") === "lite" ? "lite" : "pro") !== edition) return;
+        b.href = found.url;
+        var label = b.querySelector("[data-download-label]");
+        if (label) label.textContent = (edition === "lite" ? "Download Lite " : "Download ") + found.version;
+        var small = b.querySelector("[data-download-size]");
+        if (small) small.textContent = size;
+      });
+      metas.forEach(function (m) {
+        if ((m.getAttribute("data-release-meta") === "lite" ? "lite" : "pro") !== edition) return;
+        var date = new Date(found.published).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+        m.innerHTML = "";
+        m.appendChild(document.createTextNode(found.version + " · " + size + " · released " + date + " · "));
+        var a = document.createElement("a");
+        a.href = found.page;
+        a.textContent = "release notes";
+        m.appendChild(a);
+      });
+    });
+    verifiers.forEach(commandFor);
+  }
+
+  // The PowerShell line names the newest installer of the edition picked above it (Engine Pro's unless Lite is picked). Its
+  // name passed INSTALLER or LITE_INSTALLER: only letters, digits, dots and dashes.
+  function commandFor(box) {
+    var picked = box.querySelector("[data-verify-edition]:checked");
+    var found = newest[picked && picked.value === "lite" ? "lite" : "pro"];
     if (!found) return;
-    var gb = (found.size / 1e9).toFixed(2);
-    buttons.forEach(function (b) {
-      b.href = found.url;
-      var label = b.querySelector("[data-download-label]");
-      if (label) label.textContent = "Download " + found.version;
-      var size = b.querySelector("[data-download-size]");
-      if (size) size.textContent = gb + " GB";
-    });
-    metas.forEach(function (m) {
-      var date = new Date(found.published).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-      m.innerHTML = "";
-      m.appendChild(document.createTextNode(found.version + " · " + gb + " GB · released " + date + " · "));
-      var a = document.createElement("a");
-      a.href = found.page;
-      a.textContent = "release notes";
-      m.appendChild(a);
-    });
-    // The PowerShell line names the newest installer (found.name passed INSTALLER: only letters, digits, dots and dashes).
-    verifiers.forEach(function (box) {
-      box.querySelector("[data-verify-command]").textContent =
-        '(Get-FileHash "$env:USERPROFILE\\Downloads\\' + found.name + '").Hash | Set-Clipboard';
-    });
+    box.querySelector("[data-verify-command]").textContent =
+      '(Get-FileHash "$env:USERPROFILE\\Downloads\\' + found.name + '").Hash | Set-Clipboard';
   }
 
   // ---- the authenticity check ----------------------------------------------------------------------------------------------
@@ -118,12 +136,13 @@
   // quietly: as it's typed or pasted - an answer only once there's a whole fingerprint, nothing while it's half there.
   function check(box, quietly) {
     var r = R.checkFingerprint(known || [], box.querySelector("[data-verify-input]").value);
+    var product = r.edition ? R.EDITION_NAMES[r.edition] : "";
     if (r.state === "match" && r.newest) {
-      say(box, "good", "Authentic.", "This is the real Animus Engine Pro " + r.version + " installer, exactly as it was published." +
+      say(box, "good", "Authentic.", "This is the real " + product + " " + r.version + " installer, exactly as it was published." +
           " Go ahead and run it.");
     } else if (r.state === "match") {
-      say(box, "good", "Authentic,", "the real " + r.version + " installer - but there's a newer one. Download " + r.latest +
-          " with the button at the top of this page.");
+      say(box, "good", "Authentic,", "the real " + product + " " + r.version + " installer - but there's a newer one. Download " +
+          r.latest + " with the button at the top of this page.");
     } else if (r.state === "nomatch") {
       say(box, "bad", "Not a match - don't run it.", "This file isn't a published Animus installer. Delete it and download Animus" +
           " again with the button at the top of this page. (A download that was cut short won't match either.)");
@@ -145,6 +164,9 @@
 
   verifiers.forEach(function (box) {
     var input = box.querySelector("[data-verify-input]");
+    box.querySelectorAll("[data-verify-edition]").forEach(function (choice) {
+      choice.addEventListener("change", function () { commandFor(box); });
+    });
     box.querySelector("[data-verify-form]").addEventListener("submit", function (e) { e.preventDefault(); check(box, false); });
     input.addEventListener("input", function () { check(box, true); });
     // A field drops a paste's line breaks, which could join the fingerprint to the next line's text (certutil's): spaces instead.
@@ -183,7 +205,7 @@
     .then(function (releases) {
       if (!Array.isArray(releases)) throw new Error("GitHub's answer isn't a list of releases");
       known = releases;
-      show(R.newestInstaller(releases));
+      show(releases);
       if (legendBoxes.length) showLegends(R.legends(releases, settings.legends));
     })
     .catch(function () { unreachable = true; /* offline or rate-limited: the static link stands, the count stays hidden */ })

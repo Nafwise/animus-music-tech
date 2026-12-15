@@ -18,7 +18,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 | File | What it is |
 |---|---|
 | `index.html` | The landing page: what Animus Music Tech is, the vision, equality, the apps, the founder, the socials |
-| `pro.html` | Animus Engine Pro: what it does, the download button, requirements, FAQ, and the authenticity check (`#verify`) |
+| `pro.html` | Animus Engine Pro: what it does, the download buttons (Engine Pro's and Pro Lite's), Pro or Lite (`#editions`), requirements, FAQ, and the authenticity check (`#verify`) |
 | `mastering.html`, `daw.html` | Placeholders for Animus Music Mastering and Animus DAW, both in development |
 | `feedback.html` | The feedback and tester questionnaire. It opens an email in the visitor's own email app |
 | `capture.html` | The controller capture. It records what a controller sends (with Web MIDI) and hands it to the feedback page |
@@ -53,7 +53,7 @@ node tests/releases_test.js
 
 ## The Legends count
 
-The home page shows how many people have downloaded Animus Engine Pro: the "legends". It adds up GitHub's download counts for every installer (`AnimusPro-Setup-*.exe`) in the releases. App updates download other files, so they never count.
+The home page shows how many people have downloaded Animus Engine Pro: the "legends". It adds up GitHub's download counts for every installer in the releases - Engine Pro's (`AnimusPro-Setup-*.exe`) and, from V0.2.024, Pro Lite's (`AnimusProLite-Setup-*.exe`). App updates download other files, so they never count.
 
 The starting point is `legends` in `config.js`:
 
@@ -66,7 +66,7 @@ If GitHub can't be reached, the count stays hidden rather than showing a wrong n
 
 The Engine Pro page's "Check it's authentic" (`pro.html#verify`) tells a visitor whether their download is a real installer. PowerShell copies the file's SHA-256 fingerprint, they paste it in, and the page compares it with the fingerprints GitHub measured of every published installer (each release asset's `digest`). The fingerprints are never shown on the page, and what's pasted is never sent or kept.
 
-- **A new release needs nothing here:** GitHub measures every file uploaded, and the PowerShell line takes the newest installer's name from GitHub. The name written in `pro.html` is only what shows before GitHub answers; update it when a new full installer comes out.
+- **A new release needs nothing here:** GitHub measures every file uploaded (Engine Pro's `AnimusPro-Setup-*.exe` and Pro Lite's `AnimusProLite-Setup-*.exe`), and the PowerShell line takes the newest installer's name - of the edition picked above it - from GitHub. The name written in `pro.html` is only what shows before GitHub answers; update it when a new full installer comes out.
 - **It never calls a file fake without GitHub's fingerprints:** until they arrive, or if GitHub can't be reached, it says it can't check and points to the releases page.
 - **A deleted installer no longer checks as authentic**, so delete one only when nobody needs it (like V0.2.016's).
 
