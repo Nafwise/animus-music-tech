@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History Showcase - how Animus came to be | Animus Music Tech</title>
+<meta name="description" content="From a radio page for a Discord tavern to a four-deck DJ engine: how Animus came to be, in the founder's own words, then every stage in pictures.">
+<meta name="theme-color" content="#07070d">
+<meta property="og:title" content="History Showcase - Animus Music Tech">
+<meta property="og:description" content="From a tavern radio to a four-deck DJ engine, in pictures.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.className += " js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Animus Music Tech - home">
+      <span class="mark-ring" aria-hidden="true"></span>
+      <span class="brand-words">ANIMUS<small>MUSIC TECH</small></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="pro.html">Engine Pro</a>
+      <a href="mastering.html">Mastering</a>
+      <a href="daw.html">DAW</a>
+      <a href="history.html" aria-current="page">History</a>
+      <a href="feedback.html">Feedback &amp; testing</a>
+    </nav>
+    <a class="support-btn" href="support.html" aria-label="Support me"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5C7 17 3.5 13.5 3.5 9.5 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.5 0 4-3.5 7.5-8.5 11Z"/></svg><span class="label">Support<span class="me"> me</span></span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" style="padding-bottom: 40px">
+    <div class="wrap">
+      <p class="eyebrow">History Showcase</p>
+      <h1 class="balance">From a tavern radio to a <span class="grad-text">DJ engine</span></h1>
+      <p class="lead">One page of HTML in February 2026, a four-deck DJ engine by December. How Animus came to be, in the founder's own
+        words, then every stage in pictures, taken from the code of the time.</p>
+    </div>
+  </section>
+
+  <!-- The founder's own words (the DJ's, 15 December 2026): spelling and punctuation tidied, nothing else changed. -->
+  <section id="story" style="padding-top: 0">
+    <div class="wrap">
+      <article class="letter">
+        <p class="eyebrow">In my own words</p>
+        <h2>How it started</h2>
+        <p>It all started because a couple of DJs on Twitch were having trouble with their connection on rekordbox. I had made a simple
+          HTML page using Firebase, a "Discord Radio Station" app, to let everyone in my Discord tavern just chill at the same time and
+          listen to what I had playing, able to add to the queue, etc. I then took that and made some very basic 2-channel decks in
+          WebGL. I didn't have anyone I could test it with, so I dusted off the decks after 20 years to test my creation. Originally I
+          didn't have the money for decks at all, till I found the old FLX2. After that I fully committed myself to making something
+          that could not only be stream-worthy, but also an actual piece of music technology to be proud of.</p>
+        <p>In March, I started the conversion from web/Python to C++, fully using JUCE. At this time I had to rewrite my own
+          interpolation algorithm to match the new barebones audio. This is when I started to ask AI for help.</p>
+        <p>I am disabled: I have dyspraxia and dyslexia, AuADHD, extreme CPTSD and a history of extreme stimulant abuse (14 years clean
+          now). As you can tell, this can make it a struggle to do much in everyday life, and late diagnoses can cause havoc. This is
+          all relevant, by the way. I had a lot of good feedback in my Twitch channel, people asking if they could try it. This was when
+          I resolved to make a Pro version, unlocked to everyone, for free, for life. I found coding, making music and networking with
+          like-minded people to be an absolute boon to my mental health.</p>
+        <p>This is when Animus Music Tech was born: a company specialising in DJ software, music production software and mastering
+          software (among other projects not in the Animus ecosystem!). We are one person, currently paired with an AI assistant.
+          I'm absolutely stoked you chose Animus here. There will be no rug pulls, no crypto, and nothing will ever ask for your money
+          for software. If you would like to donate, please feel free to follow the <a href="support.html">Ko-fi link</a>, where I have
+          a goal for driving lessons, to be able to take the business across the road with me.</p>
+        <p>Well, that's all from me. Take a scroll down and watch the evolution of the Animus Engine!</p>
+        <p class="sign">CEO Nafwise</p>
+        <p class="motto">"Animus - Because Renting Your Creativity Is Madness"</p>
+        <a class="btn ghost scroll-on" href="#timeline">Watch it evolve <span aria-hidden="true">&darr;</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The evolution</p>
+        <h2>Ten months, sixteen stages</h2>
+        <p class="muted">The early pictures are the original pages, opened in a browser today. Their shared databases and chat links are
+          long gone, so their decks and queues are empty. The rest come from the app itself.</p>
+      </div>
+
+      <ol class="timeline">
+        <li class="chapter reveal"><span>I</span> The tavern</li>
+
+        <li class="era reveal" style="--dot: var(--cyan)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">25 February 2026</p>
+              <h3>StreamerOS: a radio for streamers</h3>
+              <p>Where it began: one HTML page for playing music on stream without the copyright strikes. A player, a Twitch chat bot that
+                announces what's playing and answers <code>!song</code> and <code>!addsong</code>, and a community veto, where viewers type
+                <code>!dmca</code> to skip a risky track. Drop in your MP3s, or a whole folder of Suno exports.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-02-streameros.webp"><img src="assets/img/history/2026-02-streameros.webp" width="1600" height="660" loading="lazy" decoding="async"
+                alt="StreamerOS: a music player, a Twitch bot panel, a list of chat commands and an upload queue on a dark page"></a>
+              <figcaption>StreamerOS, its first day on GitHub.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="era flip reveal" style="--dot: var(--cyan)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">5 - 29 March 2026 <span class="era-ver">v4.2 Bardcore</span></p>
+              <h3>The Animus Tavern Player</h3>
+              <p>A week later it had become the radio of a Discord tavern: everyone in the tavern hearing the same track at the same time,
+                a shared queue anyone could add to, all kept in sync through Firebase, and a library of playlists for every corner of the
+                tavern (dwarven, elven, halfling, human and more). By the end of March there was a <b>DJ DECKS</b> button in the corner.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-03-tavern-player.webp"><img src="assets/img/history/2026-03-tavern-player.webp" width="1600" height="640" loading="lazy" decoding="async"
+                alt="The Animus Tavern Player v4.2: a tavern player on the left, a music repository of tavern playlists on the right"></a>
+              <figcaption>The Animus Tavern Player v4.2 (Bardcore), 29 March 2026.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="chapter reveal"><span>II</span> The decks</li>
+
+        <li class="era reveal" style="--dot: var(--purple)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">26 March 2026</p>
+              <h3>Two decks, in the browser</h3>
+              <p>The Animus Tavern DJ Console: the radio grew a pair of decks. Two jog wheels, a three-band EQ and a fader for each
+                channel, a crossfader, and a crate for your own tracks, plus a scratch and a rewind sample to throw in. Very basic, and the
+                start of everything after it.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-03-first-decks.webp"><img src="assets/img/history/2026-03-first-decks.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                alt="The Animus Tavern DJ Console: two jog wheels, a mixer with treble, mid and bass knobs, faders, a crossfader and a track crate"></a>
+              <figcaption>The Animus Tavern DJ Console, 26 March 2026.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="era flip reveal" style="--dot: var(--purple)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">30 March 2026 <span class="era-ver">v5.0</span></p>
+              <h3>"Nafwise presents: Animus DJ Decks"</h3>
+              <p>Four days on, version 5: the master out to OBS for the stream and the cue to headphones on a second device, HI, MID and
+                LOW with kills, stems on standby, Auto DJ and Auto Blend, a sampler on Q, W, E and R, and a repository of your own
+                files.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-03-decks-v5.webp"><img src="assets/img/history/2026-03-decks-v5.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                alt="Animus DJ Decks v5.0: two decks, a mixer with HI, MID and LOW faders and kills, Auto DJ and Auto Blend, and a row of sampler pads"></a>
+              <figcaption>Animus DJ Decks v5.0, 30 March 2026.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="era reveal" style="--dot: var(--purple)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">6 April 2026</p>
+              <h3>A moon for the viewers</h3>
+              <p>A side project that found its way into the decks: a 3D moon where viewers click to check in and leave their mark. Within
+                weeks the Earth and the Moon sat in the decks themselves, with the chat's names on them.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-04-lunar-checkin.webp"><img src="assets/img/history/2026-04-lunar-checkin.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                alt="Lunar Check-in: a detailed 3D moon in a starfield, with a panel for an astronaut name and a list of check-ins"></a>
+              <figcaption>Lunar Check-in, 6 April 2026.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="era flip reveal" style="--dot: var(--fuchsia)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">21 April 2026 <span class="era-ver">v10.0 Pro Engine</span></p>
+              <h3>Stems, a globe, and a real controller</h3>
+              <p>Version 10: stems ready on both decks (drums, vocals, bass and instruments, each on its own fader), the master's waveform
+                across the top, G-DROP, Auto Blend and four sampler banks. The same week the old DDJ-FLX2 was mapped message by message,
+                every button and knob written down for the engine to learn.</p>
+            </div>
+            <div class="shots">
+              <figure>
+                <a href="assets/img/history/2026-04-decks-v10.webp"><img src="assets/img/history/2026-04-decks-v10.webp" width="800" height="450" loading="lazy" decoding="async"
+                  alt="Animus DJ Decks v10.0: a green 3D globe behind the mixer, a moon on deck B, stem faders and sampler banks"></a>
+                <figcaption>v10.0, from a screen recording of the time.</figcaption>
+              </figure>
+              <figure>
+                <a href="assets/img/history/2026-04-flx2-map.webp"><img src="assets/img/history/2026-04-flx2-map.webp" width="1140" height="950" loading="lazy" decoding="async"
+                  alt="The DDJ-FLX2 protocol map: tables of every control's MIDI command and number, and the pad modes' notes"></a>
+                <figcaption>The FLX2's protocol map.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </li>
+
+        <li class="era reveal" style="--dot: var(--fuchsia)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">3 May 2026</p>
+              <h3>Learning the hardware</h3>
+              <p>A virtual FLX2 on screen that moved with the real one and printed every MIDI message it sent: the first step towards
+                Animus's own mapper, where any control can be given any of over a hundred actions.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-05-flx2-deck.webp"><img src="assets/img/history/2026-05-flx2-deck.webp" width="1076" height="864" loading="lazy" decoding="async"
+                alt="FLX2 Live Virtual Deck and Mapper: a drawn controller with jog wheels, pads and knobs, above a table for live MIDI data"></a>
+              <figcaption>FLX2 Live Virtual Deck &amp; Mapper, 3 May 2026 (no controller connected here).</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="era flip reveal" style="--dot: var(--fuchsia)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">3 June 2026 <span class="era-ver">v44 FX Engine</span></p>
+              <h3>Four decks, with the stream on screen</h3>
+              <p>Version 44: four decks on two sides with a layer switch, a colour FX for each, a sampler, and the stream built right in.
+                Twitch's live chat sat in the middle, and every viewer who checked in was pinned to the Earth or the Moon. This was the
+                streaming and hype layer, the part Animus Pro would later leave behind.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-06-engine-v44.webp"><img src="assets/img/history/2026-06-engine-v44.webp" width="1600" height="900" loading="lazy" decoding="async"
+                alt="Animus Engine v44: four-deck layout with colour FX buttons, a green Earth on deck A and the Moon on deck B, and live chat in the middle"></a>
+              <figcaption>Animus Engine v44 (FX Engine), 3 June 2026. The viewers' names are blurred.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="chapter reveal"><span>III</span> The engine</li>
+
+        <li class="era text-only reveal" style="--dot: var(--amber)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">From spring 2026</p>
+              <h3>Into C++, with JUCE</h3>
+              <p>Alongside the web decks, the move to C++ began, on the JUCE framework. First a native app around the web page, with the
+                decks running inside it. Then the audio, piece by piece, starting with a rewrite of Animus's own interpolation: the maths
+                that resamples a track as it is pitched and scratched. This is where the AI pair-programmer came in.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="era text-only reveal" style="--dot: var(--amber)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">19 - 20 August 2026 <span class="era-ver">v0.1.004</span></p>
+              <h3>The first install, and the fork</h3>
+              <p>AnimusNative Personal Build v0.1.004: the first build to install and run from a real installer, 1.87 GB with Demucs stem
+                separation in the box. Pads that behave like Serato's (rolls, slicer and fader cuts on press and release), the paddle FX
+                rebuilt around a convolution reverb, a universal MIDI mapper with 57 actions, and controllers recognised by their SysEx
+                identity. The next day Animus Pro was forked from it: the same engine, with the streaming and hype layer taken out.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="era text-only reveal" style="--dot: var(--amber)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">15 September 2026</p>
+              <h3>A native engine, and a grid you can trust</h3>
+              <p>Animus Pro's own repository opens with the native audio engine being ported in: the scratch engine, loops, metering and a
+                look-ahead limiter. Then an accurate beat grid, bar one found from the drums and the song's structure, and drops,
+                pre-drops and breaks, each one confirmed by ear on blind test clips.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="era text-only reveal" style="--dot: var(--amber)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">13 October 2026 <span class="era-ver">V0.2.000</span></p>
+              <h3>Fully native</h3>
+              <p>The page's logic, moved to C++ over ten slices, and the web view taken out: the console, the deck surface, the library and
+                the settings are all Animus's own now, drawn natively, with nothing else to install. The same day, the scratch feel was
+                signed off: perfect.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="chapter reveal"><span>IV</span> Animus Pro</li>
+
+        <li class="era text-only reveal" style="--dot: var(--green)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">October - November 2026 <span class="era-ver">V0.2.010 - V0.2.014</span></p>
+              <h3>Measured against the best</h3>
+              <p>With Serato DJ Pro as the reference and a Numark NS4FX on the desk: the paddles, the lights, the library knob, the slicer,
+                the headphones on their own device, CDJ mode, a numbered beat grid on every track, whole BPMs and Now Playing. A live test
+                suite drives the app itself, more than 1,200 checks in a run.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="era text-only reveal" style="--dot: var(--green)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">November 2026 <span class="era-ver">V0.2.020</span></p>
+              <h3>Out in the world</h3>
+              <p>Stems split on your own PC overnight (the Night Shift), the FX racks rebuilt, and an updater that fetches signed updates by
+                itself. On 25 November the first installer went up on GitHub, the first update went through the app, and this website went
+                live. The next day V0.2.020 became the new baseline, and the first Animus Legends downloaded it.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="era wide reveal" style="--dot: var(--green)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">December 2026 <span class="era-ver">V0.2.021 - V0.2.023</span></p>
+              <h3>Every board, and a jog screen</h3>
+              <p>The DDJ-400 and FLX4 got profiles of their own, and a tester had a DDJ-400 running within days. Then the DDJ-FLX10, with
+                a mock of its jog screens in a Serato or a rekordbox style, cues brought over from Serato and rekordbox, and two waveforms
+                that follow the layers. animusmusictech.com became home.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-12-deck-surface.webp"><img src="assets/img/history/2026-12-deck-surface.webp" width="1920" height="555" loading="lazy" decoding="async"
+                alt="Animus Engine Pro's deck surface: two tracks' waveforms with numbered beats, four decks' controls and the four-channel mixer"></a>
+              <figcaption>The deck surface, December 2026: two tracks loaded, four decks, the mixer.</figcaption>
+            </figure>
+            <figure class="narrow">
+              <a href="assets/img/history/2026-12-jog-screens.webp"><img src="assets/img/history/2026-12-jog-screens.webp" width="990" height="700" loading="lazy" decoding="async"
+                alt="Six round jog screens: the AE logo, ANIMUS ENGINE, deck info in two styles and waveforms in two styles"></a>
+              <figcaption>The mock FLX10 jog screens, 14 December 2026.</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li class="era wide reveal" style="--dot: var(--cyan)">
+          <div class="era-card">
+            <div class="era-text">
+              <p class="era-when">15 December 2026 <span class="era-ver">V0.2.024</span></p>
+              <h3>Make it yours</h3>
+              <p>Skins, the start of the OBS of DJing: 25 colours, a background picture and a border, shared as one <code>.animusskin</code>
+                file. Full screen with no taskbar, a question before it closes (with the music playing on), the library searched by BPM and
+                key, a smoother Auto DJ, and <a href="pro.html#editions">Animus Pro Lite</a>: everything but the stems, in an 87 MB download.</p>
+            </div>
+            <figure>
+              <a href="assets/img/history/2026-12-skin-surface.webp"><img src="assets/img/history/2026-12-skin-surface.webp" width="1920" height="555" loading="lazy" decoding="async"
+                alt="The deck surface in a skin: a starry purple nebula behind see-through decks, orange and yellow waveforms, and a thin neon frame"></a>
+              <figcaption>The deck surface in a skin: a nebula behind it, a neon frame over it, the waveforms and the beat ring recoloured.</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/img/history/2026-12-skin-console.webp"><img src="assets/img/history/2026-12-skin-console.webp" width="1920" height="454" loading="lazy" decoding="async"
+                alt="The console in the same skin: the sampler, the master scope and Now Playing over the nebula, with EXIT at the top right"></a>
+              <figcaption>The console in the same skin, V0.2.024.</figcaption>
+            </figure>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>The next chapter</h2>
+          <p>Animus is still one person and an AI, building in the open with the people who use it. Animus Mastering and the Animus DAW
+            are on the way. Come and be part of what comes next.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="pro.html">Get Engine Pro</a>
+          <a class="btn" href="feedback.html">Become a tester</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      &copy; 2025&ndash;<span data-year>2026</span> Nafwise &middot; Animus Music Tech. All rights reserved.<br>
+      Animus Engine Pro is free to download - no subscription, no account.
+      <div class="socials" style="margin-top:14px">
+        <a href="https://www.instagram.com/nafwise.labs" rel="me noopener" aria-label="Instagram: @nafwise.labs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>
+          Instagram</a>
+        <a href="https://www.twitch.tv/dj_nafi" rel="me noopener" aria-label="Twitch: dj_nafi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.3 3 3 6.3v13.1h4.5V22h2.6l2.5-2.6h3.7L21 14.6V3H4.3Zm15 10.8-2.9 2.9h-4.6l-2.5 2.5v-2.5H5.4V4.8h13.9v9Z"/><path fill="currentColor" d="M15.8 7.8h-1.7v4.9h1.7V7.8Zm-4.7 0H9.4v4.9h1.7V7.8Z"/></svg>
+          Twitch</a>
+      </div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="pro.html">Engine Pro</a>
+      <a href="feedback.html">Feedback</a>
+      <a href="capture.html">Controller capture</a>
+      <a href="https://github.com/Nafwise/Animus-Releases/releases">Releases</a>
+      <a href="https://github.com/Nafwise/Animus-Releases/blob/main/NOTICE.md">Software notice</a>
+      <a href="https://github.com/Nafwise/Animus-Releases/blob/main/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="legal.html">Legal notice (Impressum)</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

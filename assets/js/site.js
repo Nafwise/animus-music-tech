@@ -30,6 +30,22 @@
     }
   });
 
+  // ---- the History Showcase: each stage fades up as it scrolls into view (history.html; the CSS hides .reveal only when
+  // the page's own head marked the document .js, so without scripts everything is simply there) --------------------------
+  var stages = document.querySelectorAll(".reveal");
+  if (stages.length) {
+    if (!("IntersectionObserver" in window)) {
+      stages.forEach(function (el) { el.classList.add("seen"); });
+    } else {
+      var watcher = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { entry.target.classList.add("seen"); watcher.unobserve(entry.target); }
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+      stages.forEach(function (el) { watcher.observe(el); });
+    }
+  }
+
   // ---- from GitHub's releases: the download buttons, the Legends count and the authenticity check -------------------------
   // Asked of GitHub's public API - GitHub hosts this site too, so no one new learns of the visit. Nothing is kept in the
   // browser (storing anything there that isn't strictly needed would need consent under German law). If GitHub can't be

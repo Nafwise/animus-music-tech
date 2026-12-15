@@ -22,6 +22,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 | `mastering.html`, `daw.html` | Placeholders for Animus Music Mastering and Animus DAW, both in development |
 | `feedback.html` | The feedback and tester questionnaire. It opens an email in the visitor's own email app |
 | `capture.html` | The controller capture. It records what a controller sends (with Web MIDI) and hands it to the feedback page |
+| `history.html` | The History Showcase: how Animus came to be, in the founder's own words, then a timeline of every stage with pictures (`assets/img/history`). The stages fade in as they scroll into view (`site.js`, `.reveal`) |
 | `support.html` | Support me: the Ko-fi button, and the note that anything sent is a donation only. Every page's header links here with its "Support me" button |
 | `privacy.html`, `legal.html` | The privacy policy and the legal notice (Impressum) |
 | `404.html` | What GitHub Pages shows for a missing page |
