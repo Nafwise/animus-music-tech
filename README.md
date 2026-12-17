@@ -6,6 +6,7 @@ It has these pages:
 
 - what Animus Music Tech is about;
 - Animus Engine Pro and its download;
+- the compatibility list: every controller Animus knows, and how far each has got;
 - placeholders for Animus Music Mastering and Animus DAW;
 - the feedback and tester questionnaire;
 - the controller capture, which runs in the browser;
@@ -19,6 +20,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 |---|---|
 | `index.html` | The landing page: what Animus Music Tech is, the vision, equality, the apps, the founder, the socials |
 | `pro.html` | Animus Engine Pro: what it does (with pictures of the app, `assets/img/pro` - retake them when the app looks different), the guide inside it (`#guide`), the download buttons (Engine Pro's and Pro Lite's), Pro or Lite (`#editions`), requirements, FAQ, and the authenticity check (`#verify`) |
+| `compatibility.html` | The compatibility list: a card for each controller, with what works on it, what's waiting for somebody to try it, and what isn't there yet. The app's guide links here too. See "The compatibility list" below |
 | `mastering.html`, `daw.html` | Placeholders for Animus Music Mastering and Animus DAW, both in development |
 | `feedback.html` | The feedback and tester questionnaire. It opens an email in the visitor's own email app |
 | `capture.html` | The controller capture. It records what a controller sends (with Web MIDI) and hands it to the feedback page |
@@ -34,7 +36,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 | `assets/js/feedback-mail.js`, `assets/js/feedback.js` | The feedback email (`feedback-mail.js`), and the page around it (`feedback.js`) |
 | `assets/js/midi.js`, `assets/js/capture.js` | The controller capture: `midi.js` is the MIDI logic, `capture.js` is the page around it |
 | `tools/serve.py` | A preview server, for this computer only |
-| `tests/` | Tests for `midi.js`, `feedback-mail.js` and `releases.js` |
+| `tests/` | Tests for `midi.js`, `feedback-mail.js` and `releases.js`, and for the compatibility list |
 
 ## Preview it
 
@@ -50,7 +52,22 @@ Open http://127.0.0.1:8765/, the site's root, as on the live site. Only this com
 node tests/midi_test.js
 node tests/feedback_test.js
 node tests/releases_test.js
+node tests/compatibility_test.js
 ```
+
+## The compatibility list
+
+`compatibility.html` says which controllers work, and how far each one has got. Change it whenever a board does: a new profile in the app, somebody's report from a real board, or a fix.
+
+Each controller is one `<article class="board">`:
+
+- **`data-status`** and the words in its pill: `works` (**Works**: somebody has played Animus on a real one), `try` (**Ready to test**: built from its maker's list, nobody has said how it plays yet) or `map` (**Yours to map**: no profile). Keep the ones that work first.
+- **Its parts** (`<ul class="parts">`): `ok` for what somebody has seen work on a real board, `try` for what's built but not yet seen, `no` for what isn't there. A board nobody has played has no `ok` at all. When a report comes in, change only the parts it talks about.
+- **The small line under its name:** since which version, and "better in V0.2.0xx" when the newest version changed it.
+
+Then change the line at the top of the page ("As of Animus V0.2.026, 17 December 2026"), and run `node tests/compatibility_test.js`, which holds the pieces to each other. A new board also goes in `pro.html#controllers` (the Pioneer DJ line) and in the Animus-Releases README. The app's `Tools/release.py verify` warns when a profile in the app isn't on the list.
+
+Never name a tester without their OK ("a DJ from Twitch").
 
 ## The Legends count
 

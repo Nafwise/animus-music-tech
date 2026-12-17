@@ -34,6 +34,18 @@ test("the newest installer, for the download buttons", function () {
   assert.strictEqual(found.sha256, undefined);                                   // the page never shows a fingerprint
 });
 
+test("the newest release of each edition, installer or not: what a fresh install updates itself to", function () {
+  assert.strictEqual(R.newestRelease(releases).version, "V0.2.016");
+  var update = { tag_name: "v0.2.026", draft: false, published_at: "2026-12-17T15:00:00Z", html_url: "https://example.test/v0.2.026",
+                 assets: [asset("manifest.txt", 0), asset("manifest-lite.txt", 0)] };
+  var draft = { tag_name: "v0.2.027", draft: true, assets: [asset("manifest.txt", 0)] };
+  var all = [draft, update].concat(releases);
+  assert.deepStrictEqual(R.newestRelease(all), { version: "V0.2.026", published: "2026-12-17T15:00:00Z", page: "https://example.test/v0.2.026" });
+  assert.strictEqual(R.newestRelease(all, "lite").version, "V0.2.026");
+  assert.strictEqual(R.newestInstaller(all).version, "V0.2.016");               // the download is still the installer's
+  assert.strictEqual(R.newestRelease(releases, "lite"), null);                  // no release of Lite's yet
+});
+
 test("an update-only release on top doesn't hide the installer below it; a draft is skipped", function () {
   var withUpdate = [{ tag_name: "v0.2.017", draft: false, assets: [asset("manifest.txt", 0)] }].concat(releases);
   assert.strictEqual(R.newestInstaller(withUpdate).version, "V0.2.016");

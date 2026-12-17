@@ -100,12 +100,16 @@
       });
       metas.forEach(function (m) {
         if ((m.getAttribute("data-release-meta") === "lite" ? "lite" : "pro") !== edition) return;
+        // An update since that installer: a new copy brings itself up to it the first time it's opened, and its notes are the news.
+        var latest = R.newestRelease(releases, edition);
+        var updates = latest && latest.version !== found.version ? latest : null;
         var date = new Date(found.published).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
         m.innerHTML = "";
-        m.appendChild(document.createTextNode(found.version + " · " + size + " · released " + date + " · "));
+        m.appendChild(document.createTextNode(found.version + " · " + size + " · "
+                      + (updates ? "offers you the update to " + updates.version + " when you open it" : "released " + date) + " · "));
         var a = document.createElement("a");
-        a.href = found.page;
-        a.textContent = "release notes";
+        a.href = (updates || found).page;
+        a.textContent = updates ? "what's new in " + updates.version : "release notes";
         m.appendChild(a);
       });
     });

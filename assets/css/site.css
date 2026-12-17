@@ -120,7 +120,7 @@ a:hover { text-decoration: underline; }
 .support-btn:hover { border-color: var(--amber); background: rgba(250, 204, 21, 0.15); }
 .support-btn[aria-current="page"] { border-color: var(--amber); background: rgba(250, 204, 21, 0.18); }
 
-@media (max-width: 900px) {             /* six links and Support me need about 860 px: below that, the menu */
+@media (max-width: 1050px) {            /* seven links and Support me need about 1040 px: below that, the menu */
   .nav-toggle { display: block; order: 1; margin-left: 0; }
   .support-btn { margin-left: auto; }
   .nav {
@@ -492,6 +492,45 @@ input[type="file"] { color: var(--soft); font-size: 14px; }
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; }
 .js .reveal.seen { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; } }
+
+/* ---- the compatibility list (compatibility.html): a card a controller, what works on it as chips --------------------- */
+.pill.try { color: var(--amber); }
+.pill.map { color: var(--cyan); }
+.board-key { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.board-key li { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 16px; color: var(--soft); font-size: 14px; }
+.board-key .pill { display: block; width: max-content; margin-bottom: 10px; }
+.parts { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.parts > * {
+  font-size: 13px; line-height: 1.35; padding: 4px 11px 4px 9px; border-radius: 999px;
+  border: 1px solid var(--edge-2); background: var(--bg-2); color: var(--ink);
+}
+.parts > *::before { font-weight: 700; }
+.parts .ok { border-color: rgba(74, 222, 128, 0.35); }
+.parts .ok::before { content: "\2713\00a0"; content: "\2713\00a0" / "Works: "; color: var(--green); }
+.parts .try { border-color: rgba(250, 204, 21, 0.30); }
+.parts .try::before { content: "\25CB\00a0"; content: "\25CB\00a0" / "Ready to test: "; color: var(--amber); }
+.parts .no { color: var(--quiet); border-style: dashed; }
+.parts .no::before { content: "\2013\00a0"; content: "\2013\00a0" / "Not yet: "; }
+.parts-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.parts-key .parts { margin: 0; display: inline-flex; }
+.boards-head { font-size: clamp(19px, 2.4vw, 24px); margin: 40px 0 16px; }
+.boards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.board {
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--edge); border-radius: var(--radius); padding: 22px 24px 20px;
+}
+.board::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--green); }
+.board[data-status="try"]::before { background: var(--amber); }
+.board[data-status="map"]::before { background: var(--cyan); }
+.board.new { border-color: rgba(250, 204, 21, 0.45); }
+.board header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.board header h3 { margin: 0; font-size: 20px; }
+.board header .pill { margin: 0; }
+.board p { color: var(--soft); margin: 10px 0 0; }
+.board .board-kind { color: var(--quiet); font-size: 14px; margin-top: 4px; }
+.board .board-note { font-size: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge); }
+.boards-how { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.boards-how .step p { margin: 0; }
 
 /* ---- the footer ---------------------------------------------------------------------------------------------- */
 footer { border-top: 1px solid var(--edge); padding: 36px 0 44px; color: var(--quiet); font-size: 14px; }

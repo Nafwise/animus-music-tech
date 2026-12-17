@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatibility - the controllers that work with Animus | Animus Music Tech</title>
+<meta name="description" content="Every DJ controller Animus Engine Pro knows, and how far each one has got: Numark NS4FX, Pioneer DJ DDJ-400, DDJ-FLX4, DDJ-FLX10 and XDJ-RX3, Novation Launchpad, and any other MIDI controller.">
+<meta name="theme-color" content="#07070d">
+<meta property="og:title" content="What works with Animus">
+<meta property="og:description" content="Every controller Animus knows, and how far each one has got.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Animus Music Tech - home">
+      <span class="mark-ring" aria-hidden="true"></span>
+      <span class="brand-words">ANIMUS<small>MUSIC TECH</small></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="pro.html">Engine Pro</a>
+      <a href="compatibility.html" aria-current="page">Compatibility</a>
+      <a href="mastering.html">Mastering</a>
+      <a href="daw.html">DAW</a>
+      <a href="history.html">History</a>
+      <a href="feedback.html">Feedback &amp; testing</a>
+    </nav>
+    <a class="support-btn" href="support.html" aria-label="Support me"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5C7 17 3.5 13.5 3.5 9.5 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.5 0 4-3.5 7.5-8.5 11Z"/></svg><span class="label">Support<span class="me"> me</span></span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" style="padding-bottom: 40px">
+    <div class="wrap">
+      <p class="eyebrow">Compatibility</p>
+      <h1 class="balance" style="font-size: clamp(30px, 5vw, 52px)">What works with <span class="grad-text">Animus</span></h1>
+      <p class="lead">Every controller Animus Engine Pro knows, and how far each one has got. Nothing here is a promise: a board only
+        says <b>Works</b> once somebody has played Animus on a real one.</p>
+      <p class="release-meta">As of <b>Animus V0.2.026</b>, 17 December 2026. Updated whenever a board is.</p>
+    </div>
+  </section>
+
+  <!-- THE LIST. One <article class="board"> a controller, the ones that work first. README.md ("The compatibility list") says how to
+       change it; tests/compatibility_test.js holds the pieces to each other.
+         data-status   works | try | map        and its pill says the same
+         .parts li     ok (seen on a real board) | try (built, waiting for somebody to try it) | no (not yet) -->
+  <section id="controllers" style="padding-top: 32px">
+    <div class="wrap">
+      <ul class="board-key" aria-label="What the words mean">
+        <li><span class="pill live">Works</span> Played on a real one, by somebody who has it.</li>
+        <li><span class="pill try">Ready to test</span> Built button by button from its maker's own MIDI list. Nobody has told me how it
+          plays yet.</li>
+        <li><span class="pill map">Yours to map</span> Not built yet. Animus hears its buttons, and you choose what they do.</li>
+      </ul>
+      <p class="parts-key muted small">Under each board:
+        <span class="parts"><span class="ok">works</span> <span class="try">built, not tried on a real one yet</span> <span class="no">not yet</span></span></p>
+
+      <h2 class="boards-head">DJ controllers</h2>
+      <div class="boards">
+
+        <article class="board" data-status="works" id="ns4fx">
+          <header><h3>Numark NS4FX</h3><span class="pill live">Works</span></header>
+          <p class="board-kind">Four decks &middot; from the first release</p>
+          <p>The controller Animus was built on, and is played on every day. All of it works, its lights laid out as Serato has them.</p>
+          <ul class="parts">
+            <li class="ok">Decks and mixer</li><li class="ok">Jog wheels</li><li class="ok">Pads</li><li class="ok">FX paddles</li>
+            <li class="ok">Lights</li><li class="ok">Screens</li><li class="ok">Sound and headphones</li>
+          </ul>
+        </article>
+
+        <article class="board" data-status="works" id="ddj-400">
+          <header><h3>Pioneer DJ DDJ-400</h3><span class="pill live">Works</span></header>
+          <p class="board-kind">Two decks &middot; since V0.2.021 &middot; better in V0.2.026</p>
+          <p>A DJ who has one says it works. New in V0.2.026, and still to be felt by hand: the wheel scratches at the speed of your
+            hand, and RELOOP / EXIT leaves the loop.</p>
+          <ul class="parts">
+            <li class="ok">Decks and mixer</li><li class="ok">Pads</li><li class="ok">Beat FX</li><li class="try">Jog wheels</li>
+            <li class="try">Lights</li><li class="try">Sound and headphones</li>
+          </ul>
+          <p class="board-note">Switch its utility setting to "other software", as AlphaTheta says to for anything but rekordbox.</p>
+        </article>
+
+        <article class="board" data-status="works" id="ddj-flx10">
+          <header><h3>Pioneer DJ DDJ-FLX10</h3><span class="pill live">Works</span></header>
+          <p class="board-kind">Four decks &middot; since V0.2.023 &middot; better in V0.2.026</p>
+          <p>Played for an evening by a DJ from Twitch, and most of what they ran into is fixed since. Its headphone socket and the
+            pictures on its jog screens aren't there yet: put your headphones in the PC.</p>
+          <ul class="parts">
+            <li class="ok">Decks and mixer</li><li class="ok">Pads</li><li class="try">Beat FX and colour FX</li><li class="try">Jog wheels</li>
+            <li class="try">Lights and pad colours</li><li class="try">Jog screens: time, BPM, key</li><li class="try">Sound</li>
+            <li class="no">Headphone socket</li><li class="no">Jog screens: pictures</li>
+          </ul>
+          <p class="board-note">Needs AlphaTheta's DDJ-FLX10 driver for its sound. Then in Animus: Settings &gt; BOARDS &gt; SET UP, and turn
+            the wheel once when it asks.</p>
+        </article>
+
+        <article class="board new" data-status="try" id="xdj-rx3">
+          <header><h3>Pioneer DJ XDJ-RX3</h3><span class="pill try">Ready to test</span></header>
+          <p class="board-kind">Four decks on two channels &middot; new in V0.2.026</p>
+          <p>The first all-in-one. Every button, fader, pad and light on it is built, the displays in its jogs are Animus's, and touching
+            the waveform, the time and the X-PAD on its screen works Animus. It takes the mixer only when you give it both decks, and
+            hands it back when you close.</p>
+          <ul class="parts">
+            <li class="try">Decks and mixer</li><li class="try">Jog wheels and their displays</li><li class="try">Pads</li>
+            <li class="try">Beat FX and colour FX</li><li class="try">Lights</li><li class="try">Touching its screen</li>
+            <li class="try">Sound and headphones</li><li class="no">Pictures on its screen</li>
+          </ul>
+          <p class="board-note">Needs AlphaTheta's XDJ-RX3 driver. On the board: SOURCE, SOFTWARE CONTROL, then LOAD 1 and LOAD 2. In Animus:
+            Settings &gt; BOARDS &gt; SET UP.</p>
+        </article>
+
+        <article class="board" data-status="try" id="ddj-flx4">
+          <header><h3>Pioneer DJ DDJ-FLX4</h3><span class="pill try">Ready to test</span></header>
+          <p class="board-kind">Two decks &middot; since V0.2.021 &middot; better in V0.2.026</p>
+          <p>Every button does what it says, SMART CFX and SMART FADER too. It shares most of its messages with the DDJ-400, which works.</p>
+          <ul class="parts">
+            <li class="try">Decks and mixer</li><li class="try">Jog wheels</li><li class="try">Pads</li><li class="try">Beat FX</li>
+            <li class="try">Lights</li><li class="try">Sound and headphones</li>
+          </ul>
+        </article>
+
+        <article class="board" data-status="map" id="any">
+          <header><h3>Any other MIDI controller</h3><span class="pill map">Yours to map</span></header>
+          <p class="board-kind">Numark, Hercules, Denon DJ, Reloop, Rane, Behringer&hellip;</p>
+          <p>Press MAP INPUT, press a button or a pad, and it's learned: 120 actions to choose from. Faders, knobs and wheels need a
+            profile, and a <a href="capture.html">capture of your board</a> is how it gets one.</p>
+          <ul class="parts">
+            <li class="ok">Buttons and pads</li><li class="no">Faders and knobs</li><li class="no">Jog wheels</li><li class="no">Lights</li>
+          </ul>
+          <p class="board-note">A few, like some of Native Instruments' Traktor Kontrols, don't speak MIDI at all. Animus can't hear those
+            yet.</p>
+        </article>
+      </div>
+
+      <h2 class="boards-head">Pads and keyboards</h2>
+      <div class="boards">
+
+        <article class="board" data-status="try" id="launchpad">
+          <header><h3>Novation Launchpad Mini</h3><span class="pill try">Ready to test</span></header>
+          <p class="board-kind">The red and green one &middot; from the first release</p>
+          <p>64 pads for whatever you map to them, a quarter of the grid to each deck, lit to show what's there. It worked before Animus
+            was rewritten in C++; the new version hasn't met a real one yet.</p>
+          <ul class="parts"><li class="try">Pads</li><li class="try">Lights</li></ul>
+          <p class="board-note">The newer ones (Mini MK3, X and Pro) speak differently, and aren't built yet.</p>
+        </article>
+
+        <article class="board" data-status="try" id="keyboards">
+          <header><h3>MIDI keyboards</h3><span class="pill try">Ready to test</span></header>
+          <p class="board-kind">Made for an M-VAVE SMK-25 &middot; from the first release</p>
+          <p>The keys play the hoover, the pads the 808s, a riser and stem solos, and the wheels and knobs bend them. Any other keyboard
+            with "MIDI" in its name plays the hoover too.</p>
+          <ul class="parts"><li class="try">Keys</li><li class="try">Pads</li><li class="try">Wheels and knobs</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How a board gets here</p>
+        <h2 class="balance">It starts with somebody who has one</h2>
+      </div>
+      <div class="steps boards-how">
+        <div class="step"><h2>Capture it</h2>
+          <p class="muted">The <a href="capture.html">controller capture</a> records what your board sends, in your browser, in a few
+            minutes.</p></div>
+        <div class="step"><h2>It's built</h2>
+          <p class="muted">I write its profile from its maker's own MIDI list and your capture, so every button does what's printed on it.</p></div>
+        <div class="step"><h2>You play it</h2>
+          <p class="muted">It arrives in an update. Tell me what's right and what isn't, and it moves up this list.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>Got one of these?</h2>
+          <p>A board that says <b>Ready to test</b> is waiting for you. Play it for ten minutes and tell me what it did, good or bad.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="feedback.html#controller">Tell me how it played</a>
+          <a class="btn" href="capture.html">Capture my controller</a>
+        </div>
+      </div>
+      <p class="muted small" style="margin: 22px 0 0">Product names belong to their makers. Animus isn't made, endorsed or supported by
+        any of them.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      &copy; 2025&ndash;<span data-year>2026</span> Nafwise &middot; Animus Music Tech. All rights reserved.<br>
+      Animus Engine Pro is free to download - no subscription, no account.
+      <div class="socials" style="margin-top:14px">
+        <a href="https://www.instagram.com/nafwise.labs" rel="me noopener" aria-label="Instagram: @nafwise.labs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>
+          Instagram</a>
+        <a href="https://www.twitch.tv/dj_nafi" rel="me noopener" aria-label="Twitch: dj_nafi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.3 3 3 6.3v13.1h4.5V22h2.6l2.5-2.6h3.7L21 14.6V3H4.3Zm15 10.8-2.9 2.9h-4.6l-2.5 2.5v-2.5H5.4V4.8h13.9v9Z"/><path fill="currentColor" d="M15.8 7.8h-1.7v4.9h1.7V7.8Zm-4.7 0H9.4v4.9h1.7V7.8Z"/></svg>
+          Twitch</a>
+      </div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="pro.html">Engine Pro</a>
+      <a href="feedback.html">Feedback</a>
+      <a href="capture.html">Controller capture</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="https://github.com/Nafwise/Animus-Releases/releases">Releases</a>
+      <a href="https://github.com/Nafwise/Animus-Releases/blob/main/NOTICE.md">Software notice</a>
+      <a href="https://github.com/Nafwise/Animus-Releases/blob/main/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="legal.html">Legal notice (Impressum)</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

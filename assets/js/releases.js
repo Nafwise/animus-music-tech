@@ -43,6 +43,20 @@
     return null;
   }
 
+  // The newest release of an edition, installer or not - most are updates, which an installed copy fetches by itself (a release
+  // has an edition when it has its manifest): { version, published, page }, or null.
+  function newestRelease(releases, edition) {
+    var manifest = edition === "lite" ? "manifest-lite.txt" : "manifest.txt";
+    for (var i = 0; i < releases.length; i++) {
+      var rel = releases[i];
+      var m = /^v(\d+\.\d+\.\d+)$/i.exec(rel.tag_name || "");
+      if (rel.draft || !m) continue;
+      if ((rel.assets || []).some(function (a) { return a.name === manifest; }))
+        return { version: "V" + m[1], published: rel.published_at, page: rel.html_url };
+    }
+    return null;
+  }
+
   // Every download of every installer still in the releases, either edition, as GitHub counts them.
   function installerDownloads(releases) {
     var total = 0;
@@ -114,6 +128,6 @@
   }
 
   return { INSTALLER: INSTALLER, LITE_INSTALLER: LITE_INSTALLER, EDITION_NAMES: EDITION_NAMES, installerOf: installerOf,
-           newestInstaller: newestInstaller, installerDownloads: installerDownloads, legends: legends,
+           newestInstaller: newestInstaller, newestRelease: newestRelease, installerDownloads: installerDownloads, legends: legends,
            installerDigests: installerDigests, fingerprintIn: fingerprintIn, checkFingerprint: checkFingerprint };
 });
