@@ -18,7 +18,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 | File | What it is |
 |---|---|
 | `index.html` | The landing page: what Animus Music Tech is, the vision, equality, the apps, the founder, the socials |
-| `pro.html` | Animus Engine Pro: what it does, the download buttons (Engine Pro's and Pro Lite's), Pro or Lite (`#editions`), requirements, FAQ, and the authenticity check (`#verify`) |
+| `pro.html` | Animus Engine Pro: what it does (with pictures of the app, `assets/img/pro` - retake them when the app looks different), the guide inside it (`#guide`), the download buttons (Engine Pro's and Pro Lite's), Pro or Lite (`#editions`), requirements, FAQ, and the authenticity check (`#verify`) |
 | `mastering.html`, `daw.html` | Placeholders for Animus Music Mastering and Animus DAW, both in development |
 | `feedback.html` | The feedback and tester questionnaire. It opens an email in the visitor's own email app |
 | `capture.html` | The controller capture. It records what a controller sends (with Web MIDI) and hands it to the feedback page |

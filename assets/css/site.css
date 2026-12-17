@@ -249,6 +249,16 @@ section + section { border-top: 1px solid var(--edge); }
 .split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
 @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
 
+/* A picture of the app: framed, and opened full size by a click. */
+.shot { margin: 0; min-width: 0; }
+.shot a {
+  display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--edge-2); background: #000;
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.9);
+}
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: 13px; color: var(--quiet); margin-top: 10px; }
+.section-head + .shot { margin-bottom: 36px; }
+
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
 .fact { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 14px 16px; }
 .fact b { display: block; font: 700 22px/1.2 var(--display); }
