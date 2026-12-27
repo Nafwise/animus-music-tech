@@ -42,7 +42,7 @@
       <h1 class="balance" style="font-size: clamp(30px, 5vw, 52px)">What works with <span class="grad-text">Animus</span></h1>
       <p class="lead">Every controller Animus Engine Pro knows, and how far each one has got. Nothing here is a promise: a board only
         says <b>Works</b> once somebody has played Animus on a real one.</p>
-      <p class="release-meta">As of <b>Animus V0.2.026</b>, 17 December 2026. Updated whenever a board is.</p>
+      <p class="release-meta">As of <b>Animus V0.2.026</b>, 27 December 2026. Updated whenever a board is.</p>
     </div>
   </section>
 
@@ -141,21 +141,31 @@
       <h2 class="boards-head">Pads and keyboards</h2>
       <div class="boards">
 
-        <article class="board" data-status="try" id="launchpad">
-          <header><h3>Novation Launchpad Mini</h3><span class="pill try">Ready to test</span></header>
+        <article class="board" data-status="works" id="launchpad">
+          <header><h3>Novation Launchpad Mini</h3><span class="pill live">Works</span></header>
           <p class="board-kind">The red and green one &middot; from the first release</p>
-          <p>64 pads for whatever you map to them, a quarter of the grid to each deck, lit to show what's there. It worked before Animus
-            was rewritten in C++; the new version hasn't met a real one yet.</p>
-          <ul class="parts"><li class="try">Pads</li><li class="try">Lights</li></ul>
+          <p>64 pads for whatever you map to them, a quarter of the grid to each deck, lit to show what's there. Mapped and played on a
+            real one in December 2026.</p>
+          <ul class="parts"><li class="ok">Pads and mapping</li><li class="ok">Lights</li></ul>
           <p class="board-note">The newer ones (Mini MK3, X and Pro) speak differently, and aren't built yet.</p>
         </article>
 
+        <article class="board" data-status="works" id="smk-25">
+          <header><h3>M-VAVE SMK-25</h3><span class="pill live">Works</span></header>
+          <p class="board-kind">25 keys and 8 pads &middot; from the first release</p>
+          <p>The keys play the hoover, the pads the 808s, a riser and stem solos, and the wheels and knobs bend them. Anything on it can be
+            mapped too. Played on a real one in December 2026.</p>
+          <ul class="parts"><li class="ok">Keys</li><li class="ok">Pads</li><li class="ok">Wheels and knobs</li><li class="ok">Mapping</li></ul>
+          <p class="board-note">Windows gives it three ports. In V0.2.026 Settings &gt; BOARDS also lists the other two as boards Animus doesn't
+            know: they do nothing, and the next update leaves them out.</p>
+        </article>
+
         <article class="board" data-status="try" id="keyboards">
-          <header><h3>MIDI keyboards</h3><span class="pill try">Ready to test</span></header>
-          <p class="board-kind">Made for an M-VAVE SMK-25 &middot; from the first release</p>
-          <p>The keys play the hoover, the pads the 808s, a riser and stem solos, and the wheels and knobs bend them. Any other keyboard
-            with "MIDI" in its name plays the hoover too.</p>
-          <ul class="parts"><li class="try">Keys</li><li class="try">Pads</li><li class="try">Wheels and knobs</li></ul>
+          <header><h3>Other MIDI keyboards</h3><span class="pill try">Ready to test</span></header>
+          <p class="board-kind">Any keyboard with "MIDI" in its name &middot; from the first release</p>
+          <p>Its keys play the hoover. Pads, wheels and knobs that send what the SMK-25 sends do what its do, and anything else on it can be
+            mapped.</p>
+          <ul class="parts"><li class="try">Keys</li><li class="try">Pads, wheels and knobs</li></ul>
         </article>
       </div>
     </div>
