@@ -46,6 +46,29 @@
     }
   }
 
+  // ---- the Showcase: a video comes from YouTube only when its play button is pressed (showcase.html) ----------------------
+  // Until then a clip is this site's own picture and a plain link to the video on YouTube, so a visit tells YouTube nothing (the
+  // README's "No outside requests"). The press is the consent privacy.html#videos describes: then, and only for that clip, the
+  // player loads from YouTube's privacy-enhanced address. A click meant for a new tab, or with no scripts, just follows the link.
+  document.querySelectorAll("[data-video]").forEach(function (box) {
+    var id = box.getAttribute("data-video");
+    var start = box.querySelector(".video-start");
+    if (!start || !/^[A-Za-z0-9_-]{11}$/.test(id || "")) return;
+    start.addEventListener("click", function (e) {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var frame = document.createElement("iframe");
+      frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+      frame.title = box.getAttribute("data-title") || "Video";
+      frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      frame.setAttribute("allowfullscreen", "");
+      box.classList.add("playing");
+      start.parentNode.replaceChild(frame, start);
+      frame.focus();
+    });
+  });
+
   // ---- from GitHub's releases: the download buttons, the Legends count and the authenticity check -------------------------
   // Asked of GitHub's public API - GitHub hosts this site too, so no one new learns of the visit. Nothing is kept in the
   // browser (storing anything there that isn't strictly needed would need consent under German law). If GitHub can't be

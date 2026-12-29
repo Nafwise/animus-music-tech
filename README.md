@@ -6,6 +6,7 @@ It has these pages:
 
 - what Animus Music Tech is about;
 - Animus Engine Pro and its download;
+- the showcase: practice sessions recorded in Animus, whose videos are on YouTube;
 - the compatibility list: every controller Animus knows, and how far each has got;
 - placeholders for Animus Music Mastering and Animus DAW;
 - the feedback and tester questionnaire;
@@ -20,6 +21,7 @@ The site is plain HTML, CSS and JavaScript. It has no build step and no framewor
 |---|---|
 | `index.html` | The landing page: what Animus Music Tech is, the vision, equality, the apps, the founder, the socials |
 | `pro.html` | Animus Engine Pro: what it does (with pictures of the app, `assets/img/pro` - retake them when the app looks different), the guide inside it (`#guide`), the download buttons (Engine Pro's and Pro Lite's), Pro or Lite (`#editions`), requirements, FAQ, and the authenticity check (`#verify`) |
+| `showcase.html` | The Showcase: the DJ's practice sessions recorded in Animus, each one a picture of its own (`assets/img/showcase`) until its play button loads the video from YouTube. See "The Showcase" below |
 | `compatibility.html` | The compatibility list: a card for each controller, with what works on it, what's waiting for somebody to try it, and what isn't there yet. The app's guide links here too. See "The compatibility list" below |
 | `mastering.html`, `daw.html` | Placeholders for Animus Music Mastering and Animus DAW, both in development |
 | `feedback.html` | The feedback and tester questionnaire. It opens an email in the visitor's own email app |
@@ -53,6 +55,7 @@ node tests/midi_test.js
 node tests/feedback_test.js
 node tests/releases_test.js
 node tests/compatibility_test.js
+node tests/showcase_test.js
 ```
 
 ## The compatibility list
@@ -68,6 +71,25 @@ Each controller is one `<article class="board">`:
 Then change the line at the top of the page ("As of Animus V0.2.026, 17 December 2026"), and run `node tests/compatibility_test.js`, which holds the pieces to each other. A new board also goes in `pro.html#controllers` (the Pioneer DJ line) and in the Animus-Releases README. The app's `Tools/release.py verify` warns when a profile in the app isn't on the list.
 
 Never name a tester without their OK ("a DJ from Twitch").
+
+## The Showcase
+
+`showcase.html` shows the DJ's practice sessions, recorded in Animus. The videos are on the DJ's YouTube channel; the page never loads anything from YouTube until a visitor presses play (see "Keeping it right" below).
+
+Each clip is one `<article class="clip">`:
+
+- **The video:** `<div class="video" data-video="ID">`, where `ID` is the 11 characters after `v=` in the video's YouTube address. Inside it, a plain link to `https://www.youtube.com/watch?v=ID` holds the picture, the play button and the length. `site.js` swaps that link for YouTube's player when it's pressed. Leave the `list=` part of a YouTube embed code out.
+- **The picture:** a still from the recording, made on this computer and kept in `assets/img/showcase` (1280 x 720 WebP, about 100 KB). Never use YouTube's own thumbnails: they would come from YouTube before anyone pressed play. For example, from the clip's own file:
+
+  ```
+  ffmpeg -ss 60 -i clip.mp4 -frames:v 1 still.png
+  ffmpeg -i still.png -vf scale=1280:-1 -c:v libwebp -quality 72 assets/img/showcase/name.webp
+  ```
+
+- **The words:** the date it was recorded and the app's version (both are on the screen in the recording), the two decks' tracks with their BPM and key, and a line on what to watch for. Credit the tracks as the decks show them.
+- **The note under it** says that pressing play loads the video from YouTube, with a "Watch on YouTube" link. Keep both: they're the consent step.
+
+Alternate `clip` and `clip flip`, so the videos swap sides down the page. Run `node tests/showcase_test.js` after a change.
 
 ## The Legends count
 
@@ -105,10 +127,11 @@ The site follows the stricter German rules, because some of the people intereste
   - The old address stays in this repository's history unless the history is rewritten.
 - **Privacy policy (GDPR and UK GDPR):** `privacy.html`. Update it before adding anything that handles data differently.
 - **No outside requests:** the fonts are served from the site, so no visitor is sent to Google for them. The only outside requests go to GitHub, which hosts the site; they are the pages themselves and the download button's release lookup. The one exception is the controller capture's **Upload to Animus**: only after the visitor ticks its consent box and presses the button, one request goes to Cloud Firestore (the Firebase project `animus-sysexdb`, in Frankfurt), as `privacy.html#capture` says. No Google script is loaded for it: the page posts to Firestore's REST API itself. The database's rules (in the app's repo, `Tools/Firebase/firestore.rules`) let a page add a capture and nothing else.
+  The other exception is the Showcase's videos: only after the visitor presses a video's play button, that one video loads from YouTube's privacy-enhanced address (`youtube-nocookie.com`), as `privacy.html#videos` says. Until then the page shows this site's own picture and a plain link.
 - **No cookies, and nothing stored in the browser:** the only exception is the controller capture's hand-over to the feedback page, which is strictly necessary (§ 25 TDDDG). Storing anything else, such as analytics, a "remember me" or a cache, would need a consent banner.
 - **Never add without a consent step and a privacy-policy update:**
   - analytics;
-  - embedded videos, posts or maps (YouTube, Instagram, Twitch, Google Maps);
+  - embedded videos, posts or maps (YouTube, Instagram, Twitch, Google Maps): the Showcase's videos have both, the play button and `privacy.html#videos`;
   - Ko-fi's button or donation-panel widgets: the Support page's Ko-fi button is a plain link;
   - fonts or scripts from other sites.
 
