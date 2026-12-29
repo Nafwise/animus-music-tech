@@ -86,6 +86,8 @@ Each clip is one `<article class="clip">`:
   ffmpeg -i still.png -vf scale=1280:-1 -c:v libwebp -quality 72 assets/img/showcase/name.webp
   ```
 
+  Take it from the file that went up to YouTube, not an older cut. A recording of the whole screen shows the window's title bar and the Windows taskbar: crop to the app first, for example `-vf crop=1792:1008:64:23,scale=1280:720` (King of My Castle x Lights is cut that way).
+
 - **The words:** the date it was recorded and the app's version (both are on the screen in the recording), the two decks' tracks with their BPM and key, and a line on what to watch for. Credit the tracks as the decks show them.
 - **The note under it** says that pressing play loads the video from YouTube, with a "Watch on YouTube" link. Keep both: they're the consent step.
 
